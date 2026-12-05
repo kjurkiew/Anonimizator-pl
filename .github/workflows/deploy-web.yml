@@ -1,0 +1,69 @@
+name: Deploy web
+
+# Every push to main publishes the site, so it never lags behind the code.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-web
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm test
+      - run: pnpm build
+      - name: Copy header rules for static hosts
+        run: cp deploy/_headers apps/web/dist/_headers
+      - uses: actions/upload-artifact@v7
+        with:
+          name: web-dist
+          path: apps/web/dist
+
+      # Option A: own VPS with Caddy (deploy/README.md). Needs secrets DEPLOY_HOST, DEPLOY_USER,
+      # DEPLOY_SSH_KEY (key limited to the site directory) and DEPLOY_KNOWN_HOSTS.
+      - name: Deploy to VPS with rsync
+        if: ${{ env.DEPLOY_HOST != '' }}
+        env:
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/deploy && chmod 600 ~/.ssh/deploy
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          rsync -az --delete -e "ssh -i ~/.ssh/deploy" apps/web/dist/ "$DEPLOY_USER@$DEPLOY_HOST:/var/www/anonimizator/"
+
+      # Option B: Cloudflare Pages (free plan is enough). Needs the secret CLOUDFLARE_API_TOKEN
+      # (permission "Account > Cloudflare Pages > Edit") and CLOUDFLARE_ACCOUNT_ID (a Pages-only token
+      # cannot look the account up itself). The project is created on the first run; its name comes from the
+      # variable CLOUDFLARE_PROJECT and defaults to "anonimizator" (site: anonimizator.pages.dev).
+      - name: Deploy to Cloudflare Pages
+        if: ${{ env.CLOUDFLARE_API_TOKEN != '' }}
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          PROJECT: ${{ vars.CLOUDFLARE_PROJECT || 'anonimizator' }}
+        run: |
+          # Drop stray spaces, newlines or a slash pasted together with the ID.
+          CLOUDFLARE_ACCOUNT_ID="$(printf '%s' "$CLOUDFLARE_ACCOUNT_ID" | tr -cd 'A-Za-z0-9_-')"
+          export CLOUDFLARE_ACCOUNT_ID
+          if ! npx --yes wrangler@4 pages project list | grep -qw -- "$PROJECT"; then
+            npx --yes wrangler@4 pages project create "$PROJECT" --production-branch main
+          fi
+          npx --yes wrangler@4 pages deploy apps/web/dist --project-name "$PROJECT" --branch main --commit-dirty=true

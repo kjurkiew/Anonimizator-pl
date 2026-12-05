@@ -1,0 +1,160 @@
+# One city per line. Optional inflected forms after "|". Without forms, simple rules apply.
+Warszawa|Warszawy|Warszawie|Warszawę|Warszawą
+Kraków|Krakowa|Krakowie|Krakowem
+Łódź|Łodzi|Łodzią
+Wrocław|Wrocławia|Wrocławiu|Wrocławiem
+Poznań|Poznania|Poznaniu|Poznaniem
+Gdańsk|Gdańska|Gdańsku|Gdańskiem
+Szczecin|Szczecina|Szczecinie|Szczecinem
+Bydgoszcz|Bydgoszczy|Bydgoszczą
+Lublin|Lublina|Lublinie|Lublinem
+Białystok|Białegostoku|Białymstoku|Białymstokiem
+Katowice|Katowic|Katowicach|Katowicami
+Gdynia|Gdyni|Gdynię|Gdynią
+Częstochowa|Częstochowy|Częstochowie|Częstochowę|Częstochową
+Radom|Radomia|Radomiu|Radomiem
+Rzeszów|Rzeszowa|Rzeszowie|Rzeszowem
+Toruń|Torunia|Toruniu|Toruniem
+Sosnowiec|Sosnowca|Sosnowcu|Sosnowcem
+Kielce|Kielc|Kielcach|Kielcami
+Gliwice|Gliwic|Gliwicach|Gliwicami
+Olsztyn|Olsztyna|Olsztynie|Olsztynem
+Zabrze|Zabrza|Zabrzu|Zabrzem
+Bielsko-Biała|Bielska-Białej|Bielsku-Białej
+Bytom|Bytomia|Bytomiu|Bytomiem
+Zielona Góra|Zielonej Góry|Zielonej Górze|Zieloną Górą
+Rybnik|Rybnika|Rybniku|Rybnikiem
+Ruda Śląska|Rudy Śląskiej|Rudzie Śląskiej
+Opole|Opola|Opolu|Opolem
+Tychy|Tychów|Tychach|Tychami
+Gorzów Wielkopolski|Gorzowa Wielkopolskiego|Gorzowie Wielkopolskim
+Elbląg|Elbląga|Elblągu|Elblągiem
+Płock|Płocka|Płocku|Płockiem
+Wałbrzych|Wałbrzycha|Wałbrzychu|Wałbrzychem
+Włocławek|Włocławka|Włocławku|Włocławkiem
+Tarnów|Tarnowa|Tarnowie|Tarnowem
+Chorzów|Chorzowa|Chorzowie|Chorzowem
+Koszalin|Koszalina|Koszalinie|Koszalinem
+Kalisz|Kalisza|Kaliszu|Kaliszem
+Legnica|Legnicy|Legnicę|Legnicą
+Grudziądz|Grudziądza|Grudziądzu|Grudziądzem
+Jaworzno|Jaworzna|Jaworznie|Jaworznem
+Słupsk|Słupska|Słupsku|Słupskiem
+Jastrzębie-Zdrój|Jastrzębia-Zdroju|Jastrzębiu-Zdroju
+Nowy Sącz|Nowego Sącza|Nowym Sączu|Nowym Sączem
+Jelenia Góra|Jeleniej Góry|Jeleniej Górze|Jelenią Górą
+Siedlce|Siedlec|Siedlcach|Siedlcami
+Mysłowice|Mysłowic|Mysłowicach
+Konin|Konina|Koninie|Koninem
+Piła|Piły|Pile|Piłę|Piłą
+Piotrków Trybunalski|Piotrkowa Trybunalskiego|Piotrkowie Trybunalskim
+Inowrocław|Inowrocławia|Inowrocławiu
+Lubin|Lubina|Lubinie|Lubinem
+Ostrów Wielkopolski|Ostrowa Wielkopolskiego|Ostrowie Wielkopolskim
+Suwałki|Suwałk|Suwałkach
+Stargard|Stargardu|Stargardzie
+Gniezno|Gniezna|Gnieźnie|Gnieznem
+Ostrowiec Świętokrzyski|Ostrowca Świętokrzyskiego|Ostrowcu Świętokrzyskim
+Siemianowice Śląskie|Siemianowic Śląskich|Siemianowicach Śląskich
+Głogów|Głogowa|Głogowie|Głogowem
+Pabianice|Pabianic|Pabianicach
+Leszno|Leszna|Lesznie|Lesznem
+Zamość|Zamościa|Zamościu|Zamościem
+Łomża|Łomży|Łomżę|Łomżą
+Żory|Żor|Żorach
+Pruszków|Pruszkowa|Pruszkowie|Pruszkowem
+Ełk|Ełku|Ełkiem
+Tomaszów Mazowiecki|Tomaszowa Mazowieckiego|Tomaszowie Mazowieckim
+Chełm|Chełma|Chełmie|Chełmem
+Mielec|Mielca|Mielcu|Mielcem
+Przemyśl|Przemyśla|Przemyślu|Przemyślem
+Stalowa Wola|Stalowej Woli|Stalową Wolą
+Kędzierzyn-Koźle|Kędzierzyna-Koźla|Kędzierzynie-Koźlu
+Biała Podlaska|Białej Podlaskiej|Białą Podlaską
+Tczew|Tczewa|Tczewie|Tczewem
+Bełchatów|Bełchatowa|Bełchatowie|Bełchatowem
+Świdnica|Świdnicy|Świdnicę|Świdnicą
+Będzin|Będzina|Będzinie|Będzinem
+Zgierz|Zgierza|Zgierzu|Zgierzem
+Racibórz|Raciborza|Raciborzu|Raciborzem
+Legionowo|Legionowa|Legionowie|Legionowem
+Ostrołęka|Ostrołęki|Ostrołęce|Ostrołękę|Ostrołęką
+Świętochłowice|Świętochłowic|Świętochłowicach
+Wejherowo|Wejherowa|Wejherowie|Wejherowem
+Zawiercie|Zawiercia|Zawierciu|Zawierciem
+Starachowice|Starachowic|Starachowicach
+Skierniewice|Skierniewic|Skierniewicach
+Tarnobrzeg|Tarnobrzega|Tarnobrzegu|Tarnobrzegiem
+Puławy|Puław|Puławach
+Radomsko|Radomska|Radomsku|Radomskiem
+Rumia|Rumi|Rumię|Rumią
+Krosno|Krosna|Krośnie|Krosnem
+Kołobrzeg|Kołobrzegu|Kołobrzegiem
+Otwock|Otwocka|Otwocku|Otwockiem
+Dębica|Dębicy|Dębicę|Dębicą
+Ciechanów|Ciechanowa|Ciechanowie|Ciechanowem
+Nysa|Nysy|Nysie|Nysę|Nysą
+Zakopane|Zakopanego|Zakopanem
+Sopot|Sopotu|Sopocie|Sopotem
+Piaseczno|Piaseczna|Piasecznie|Piasecznem
+Mińsk Mazowiecki|Mińska Mazowieckiego|Mińsku Mazowieckim
+Żyrardów|Żyrardowa|Żyrardowie|Żyrardowem
+Sandomierz|Sandomierza|Sandomierzu|Sandomierzem
+Wieliczka|Wieliczki|Wieliczce|Wieliczkę|Wieliczką
+Oświęcim|Oświęcimia|Oświęcimiu|Oświęcimiem
+Augustów|Augustowa|Augustowie|Augustowem
+Malbork|Malborka|Malborku|Malborkiem
+Kwidzyn|Kwidzyna|Kwidzynie|Kwidzynem
+Kutno|Kutna|Kutnie|Kutnem
+Sieradz|Sieradza|Sieradzu|Sieradzem
+Łowicz|Łowicza|Łowiczu|Łowiczem
+Gorlice|Gorlic|Gorlicach
+Zgorzelec|Zgorzelca|Zgorzelcu|Zgorzelcem
+Bolesławiec|Bolesławca|Bolesławcu|Bolesławcem
+Sanok|Sanoka|Sanoku|Sanokiem
+Jarosław|Jarosławia|Jarosławiu|Jarosławiem
+Nowy Targ|Nowego Targu|Nowym Targu|Nowym Targiem
+Brzeg|Brzegu|Brzegiem
+Świnoujście|Świnoujścia|Świnoujściu|Świnoujściem
+Kartuzy|Kartuz|Kartuzach
+Łuków|Łukowa|Łukowie|Łukowem
+Wadowice|Wadowic|Wadowicach
+Bochnia|Bochni|Bochnię|Bochnią
+Pszczyna|Pszczyny|Pszczynie|Pszczynę|Pszczyną
+Cieszyn|Cieszyna|Cieszynie|Cieszynem
+Żagań|Żagania|Żaganiu|Żaganiem
+Żary|Żar|Żarach
+Września|Wrześni|Wrześnię|Wrześnią
+Grodzisk Mazowiecki|Grodziska Mazowieckiego|Grodzisku Mazowieckim
+Marki|Marek|Markach
+Ząbki|Ząbek|Ząbkach
+Wołomin|Wołomina|Wołominie|Wołominem
+Łańcut|Łańcuta|Łańcucie|Łańcutem
+Hrubieszów|Hrubieszowa|Hrubieszowie|Hrubieszowem
+Kraśnik|Kraśnika|Kraśniku|Kraśnikiem
+Świebodzin|Świebodzina|Świebodzinie|Świebodzinem
+Nowa Sól|Nowej Soli|Nową Solą
+Police|Polic|Policach
+Gryfino|Gryfina|Gryfinie|Gryfinem
+Lębork|Lęborka|Lęborku|Lęborkiem
+Chojnice|Chojnic|Chojnicach
+Brodnica|Brodnicy|Brodnicę|Brodnicą
+Wągrowiec|Wągrowca|Wągrowcu|Wągrowcem
+Środa Wielkopolska|Środy Wielkopolskiej|Środzie Wielkopolskiej
+Szamotuły|Szamotuł|Szamotułach
+Jasło|Jasła|Jaśle|Jasłem
+Łęczna|Łęcznej|Łęczną
+Kłodzko|Kłodzka|Kłodzku|Kłodzkiem
+Oleśnica|Oleśnicy|Oleśnicę|Oleśnicą
+Zduńska Wola|Zduńskiej Woli|Zduńską Wolą
+Ostróda|Ostródy|Ostródzie|Ostródę|Ostródą
+Giżycko|Giżycka|Giżycku|Giżyckiem
+Mrągowo|Mrągowa|Mrągowie|Mrągowem
+Bartoszyce|Bartoszyc|Bartoszycach
+Hajnówka|Hajnówki|Hajnówce|Hajnówkę
+Bielsk Podlaski|Bielska Podlaskiego|Bielsku Podlaskim
+Zambrów|Zambrowa|Zambrowie|Zambrowem
+Kozienice|Kozienic|Kozienicach
+Busko-Zdrój|Buska-Zdroju|Busku-Zdroju
+Końskie|Końskich
+Skarżysko-Kamienna|Skarżyska-Kamiennej|Skarżysku-Kamiennej

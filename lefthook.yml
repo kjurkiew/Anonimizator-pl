@@ -1,0 +1,13 @@
+commit-msg:
+  commands:
+    commitlint:
+      run: pnpm exec commitlint --edit {1}
+pre-commit:
+  parallel: true
+  commands:
+    prettier:
+      glob: '*.{ts,js,mjs,svelte,json,css,yml,yaml}'
+      run: pnpm exec prettier --check {staged_files}
+    lint-copy:
+      glob: '{apps/web/src/content/pl/*.md,packages/ui/src/i18n/pl.json,README.en.md}'
+      run: node scripts/lint-copy.mjs

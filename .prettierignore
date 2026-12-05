@@ -1,0 +1,12 @@
+pnpm-lock.yaml
+dist
+node_modules
+packages/dictionaries/src/generated
+apps/desktop/src-tauri
+docs/CONTENT.md
+apps/web/src/content
+*.md
+
+# Written by release-please in its own format
+.release-please-manifest.json
+CHANGELOG.md

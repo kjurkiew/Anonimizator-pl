@@ -1,0 +1,32 @@
+{
+  "first-names-m": {
+    "entries": 123,
+    "source": "sample",
+    "gzipBytes": 601
+  },
+  "first-names-f": {
+    "entries": 102,
+    "source": "sample",
+    "gzipBytes": 449
+  },
+  "surnames": {
+    "entries": 375,
+    "source": "sample",
+    "gzipBytes": 1468
+  },
+  "common-word-surnames": {
+    "entries": 89,
+    "source": "sample",
+    "gzipBytes": 405
+  },
+  "cities": {
+    "entries": 159,
+    "source": "sample",
+    "gzipBytes": 2191
+  },
+  "streets": {
+    "entries": 58,
+    "source": "sample",
+    "gzipBytes": 386
+  }
+}

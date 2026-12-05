@@ -1,0 +1,28 @@
+{
+  "name": "@anonimizator/ui",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Svelte interface shared by the web page and the desktop app.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "svelte": "./src/index.ts",
+  "main": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./theme/base.css": "./src/theme/base.css",
+    "./i18n": "./src/i18n/index.ts",
+    "./i18n/pl.json": "./src/i18n/pl.json",
+    "./theme": "./src/theme.ts"
+  },
+  "scripts": {
+    "typecheck": "svelte-check --tsconfig ./tsconfig.json --threshold error"
+  },
+  "dependencies": {
+    "@anonimizator/core": "workspace:*",
+    "@anonimizator/formats": "workspace:*"
+  },
+  "devDependencies": {
+    "svelte": "^5.59.2",
+    "svelte-check": "^4.7.9"
+  }
+}

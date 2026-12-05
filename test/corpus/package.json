@@ -1,0 +1,15 @@
+{
+  "name": "@anonimizator/corpus",
+  "version": "0.1.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "scripts": {
+    "generate": "tsx src/cli.ts generate",
+    "evaluate": "tsx src/cli.ts evaluate",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@anonimizator/core": "workspace:*"
+  }
+}

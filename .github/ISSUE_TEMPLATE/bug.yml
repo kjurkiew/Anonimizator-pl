@@ -1,0 +1,23 @@
+name: Błąd
+description: Narzędzie nie działa tak, jak powinno.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Nie dołączaj prawdziwych dokumentów. Jeśli błąd dotyczy pliku, opisz jego budowę albo przygotuj plik ze zmyślonymi danymi.
+  - type: textarea
+    id: steps
+    attributes:
+      label: Kroki
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Co się stało, a co powinno się stać
+    validations:
+      required: true
+  - type: input
+    id: env
+    attributes:
+      label: Przeglądarka albo system i wersja narzędzia

@@ -1,0 +1,62 @@
+{
+  "$schema": "https://raw.githubusercontent.com/googleapis/release-please/main/schemas/config.json",
+  "release-type": "node",
+  "include-component-in-tag": false,
+  "bump-minor-pre-major": true,
+  "bump-patch-for-minor-pre-major": false,
+  "changelog-sections": [
+    {
+      "type": "feat",
+      "section": "Nowe funkcje"
+    },
+    {
+      "type": "fix",
+      "section": "Poprawki"
+    },
+    {
+      "type": "perf",
+      "section": "Wydajność"
+    },
+    {
+      "type": "docs",
+      "section": "Dokumentacja",
+      "hidden": false
+    },
+    {
+      "type": "refactor",
+      "section": "Porządki w kodzie",
+      "hidden": true
+    },
+    {
+      "type": "test",
+      "section": "Testy",
+      "hidden": true
+    },
+    {
+      "type": "build",
+      "section": "Budowanie",
+      "hidden": true
+    },
+    {
+      "type": "ci",
+      "section": "CI",
+      "hidden": true
+    },
+    {
+      "type": "chore",
+      "section": "Inne",
+      "hidden": true
+    }
+  ],
+  "packages": {
+    ".": {
+      "package-name": "anonimizator-pl",
+      "extra-files": [
+        {
+          "type": "generic",
+          "path": "apps/desktop/src-tauri/Cargo.toml"
+        }
+      ]
+    }
+  }
+}

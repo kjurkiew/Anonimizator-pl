@@ -1,0 +1,13 @@
+Anonimizator
+Copyright 2026 kjurkiew and contributors
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+The source code was written from scratch. Design patterns that were studied in other
+open-source projects are listed in THIRD_PARTY_INSPIRATIONS.md.
+
+Dictionary data is derived from public registers (PESEL name lists published on dane.gov.pl,
+TERYT registers published by GUS). Sources, dates and licences are listed in DATA_SOURCES.md.
+
+Bundled fonts: Source Serif 4, Source Sans 3 and Source Code Pro by Adobe, licensed under the
+SIL Open Font License 1.1. Icons: Lucide, ISC License.

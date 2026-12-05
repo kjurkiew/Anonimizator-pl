@@ -1,0 +1,46 @@
+export default {
+  extends: ['@commitlint/config-conventional'],
+  rules: {
+    'type-enum': [
+      2,
+      'always',
+      [
+        'feat',
+        'fix',
+        'perf',
+        'refactor',
+        'test',
+        'docs',
+        'build',
+        'ci',
+        'chore',
+        'revert',
+        'style',
+      ],
+    ],
+    'scope-enum': [
+      2,
+      'always',
+      [
+        'core',
+        'formats',
+        'dicts',
+        'ui',
+        'web',
+        'desktop',
+        // release-please: "chore(main): release x.y.z"; dependabot: "build(deps)", "build(deps-dev)".
+        'main',
+        'deps-dev',
+        'ci',
+        'deploy',
+        'docs',
+        'deps',
+        'corpus',
+        'e2e',
+        'release',
+      ],
+    ],
+    'body-max-line-length': [1, 'always', 120],
+    'footer-max-line-length': [0],
+  },
+};

@@ -1,0 +1,25 @@
+{
+  "name": "@anonimizator/web",
+  "version": "0.1.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview --port 4173 --strictPort",
+    "typecheck": "svelte-check --tsconfig ./tsconfig.json --threshold error"
+  },
+  "dependencies": {
+    "@anonimizator/core": "workspace:*",
+    "@anonimizator/formats": "workspace:*",
+    "@anonimizator/ui": "workspace:*"
+  },
+  "devDependencies": {
+    "@sveltejs/vite-plugin-svelte": "^7.3.2",
+    "marked": "^18.4.0",
+    "svelte": "^5.59.2",
+    "svelte-check": "^4.7.9",
+    "vite": "^8.4.1"
+  }
+}

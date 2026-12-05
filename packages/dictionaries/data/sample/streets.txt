@@ -1,0 +1,59 @@
+# Common street names (patrons and words). Used to raise confidence of addresses without a prefix.
+Marszałkowska
+Piłsudskiego
+Mickiewicza
+Słowackiego
+Kościuszki
+Sienkiewicza
+Kopernika
+Kolejowa
+Polna
+Leśna
+Ogrodowa
+Lipowa
+Szkolna
+Łąkowa
+Kwiatowa
+Brzozowa
+Słoneczna
+Krótka
+Długa
+Główna
+Parkowa
+Świerkowa
+Jana Pawła II
+3 Maja
+Wojska Polskiego
+Armii Krajowej
+Grunwaldzka
+Wolności
+Rynek
+Kilińskiego
+Konopnickiej
+Reymonta
+Żeromskiego
+Prusa
+Chopina
+Moniuszki
+Matejki
+Narutowicza
+Kasprowicza
+Dworcowa
+Kościelna
+Spacerowa
+Zielona
+Nowa
+Krakowska
+Warszawska
+Poznańska
+Gdańska
+Lubelska
+Wrocławska
+Toruńska
+Puławska
+Grójecka
+Wiejska
+Nowy Świat
+Krakowskie Przedmieście
+Piotrkowska
+Floriańska

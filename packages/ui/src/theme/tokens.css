@@ -1,0 +1,182 @@
+/*
+ * Colour, type and spacing tokens. See docs/DESIGN.md.
+ * Palette: three colours in a 90/9/1 split. Mist surfaces, basalt text, one viridian accent
+ * that marks actions and the "anonymised" state only. Status and hit colours are functional
+ * exceptions used inside the tool.
+ */
+:root {
+  /* surfaces */
+  --bg-canvas: #f3f5f4;
+  --bg-surface: #f9faf9;
+  /* pure white only for the document preview and overlays: it stands for a sheet of paper */
+  --bg-surface-elevated: #ffffff;
+  --bg-sunken: #e6ebe9;
+  /* lines: subtle is decorative only, strong is for controls (>= 3:1) */
+  --border-subtle: #d3dbd8;
+  --border-strong: #7a8783;
+  /* text */
+  --text-primary: #131817;
+  --text-secondary: #3d4845;
+  --text-muted: #56625e;
+  /* accent */
+  --accent-primary: #116a5b;
+  --accent-hover: #0c5246;
+  --accent-pressed: #093f36;
+  --accent-subtle: #dbebe6;
+  --on-accent: #ffffff;
+  --focus-ring: #116a5b;
+  /* status */
+  --status-success: #2e6a2a;
+  --status-warning: #8a5300;
+  --status-error: #a3301c;
+  --status-error-subtle: #f6e3dd;
+  /* hits in the preview */
+  --hit-person-bg: #e3e9f3;
+  --hit-person-line: #2f5487;
+  --hit-id-bg: #dbebe6;
+  --hit-id-line: #116a5b;
+  --hit-address-bg: #f3ead4;
+  --hit-address-line: #7a5a12;
+  --hit-text: var(--text-primary);
+  --unchecked-line: #7a8783;
+  --shadow-overlay: 0 1px 2px rgb(19 24 23 / 0.06), 0 0 0 1px var(--border-subtle);
+
+  /*
+   * Deprecated: the old sample-book colours. Still used by the home page swatches and the
+   * tool's step bar and drop zone until those are redesigned; do not use in new code.
+   */
+  --seiji-500: #7bb36e;
+  --matsuba-700: #4f5428;
+  --matsuba-100: #e9eadb;
+  --sora-500: #8882b5;
+  --ink: #24261a;
+  --ink-strong: #1a1b12;
+
+  /* Legacy role names, kept as aliases so components keep working. */
+  --bg: var(--bg-canvas);
+  --surface: var(--bg-surface-elevated);
+  --text: var(--text-primary);
+  --line: var(--border-subtle);
+  --link: var(--accent-primary);
+  --focus: var(--focus-ring);
+  --heading: var(--text-primary);
+  --primary-bg: var(--accent-primary);
+  --primary-bg-hover: var(--accent-hover);
+  --primary-text: var(--on-accent);
+  --success: var(--status-success);
+  --error: var(--status-error);
+
+  /* type */
+  --font-serif: 'Source Serif 4', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Source Sans 3', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'Source Code Pro', ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  --text-size: 17px;
+  --text-line: 28px;
+  --small-size: 14px;
+  --small-line: 20px;
+  --mono-size: 15px;
+  --mono-line: 24px;
+  --h1-size: 44px;
+  --h1-line: 52px;
+  --h2-size: 28px;
+  --h2-line: 36px;
+  --h3-size: 20px;
+  --h3-line: 28px;
+
+  /* layout */
+  --space: 8px;
+  --gutter: 24px;
+  --max-width: 1120px;
+  --section-gap: 96px;
+  --radius: 2px;
+  --measure: 68ch;
+  --motion: 180ms;
+
+  color-scheme: light;
+}
+
+@media (max-width: 720px) {
+  :root {
+    --h1-size: 32px;
+    --h1-line: 40px;
+    --section-gap: 64px;
+    --gutter: 16px;
+  }
+}
+
+/*
+ * Dark theme: from the system unless the user picked light; or picked explicitly.
+ * Higher layers are lighter; no shadows, only subtle borders.
+ * Keep the two blocks below identical.
+ */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --bg-canvas: #101514;
+    --bg-surface: #161d1b;
+    --bg-surface-elevated: #1d2624;
+    --bg-sunken: #0b0f0e;
+    --border-subtle: #29332f;
+    --border-strong: #6b7975;
+    --text-primary: #edf1ef;
+    --text-secondary: #b8c3bf;
+    --text-muted: #95a29d;
+    --accent-primary: #3fb69e;
+    --accent-hover: #62cbb4;
+    --accent-pressed: #36a08b;
+    --accent-subtle: #143a31;
+    --on-accent: #101514;
+    --focus-ring: #62cbb4;
+    --status-success: #86cf86;
+    --status-warning: #e2b45a;
+    --status-error: #f08f78;
+    --status-error-subtle: #3a1d18;
+    --hit-person-bg: #1c2a3e;
+    --hit-person-line: #93b3e3;
+    --hit-id-bg: #143a31;
+    --hit-id-line: #62cbb4;
+    --hit-address-bg: #332a17;
+    --hit-address-line: #d9b66a;
+    --unchecked-line: #6b7975;
+    --shadow-overlay: 0 0 0 1px var(--border-subtle);
+    --matsuba-100: #2e3122;
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme='dark'] {
+  --bg-canvas: #101514;
+  --bg-surface: #161d1b;
+  --bg-surface-elevated: #1d2624;
+  --bg-sunken: #0b0f0e;
+  --border-subtle: #29332f;
+  --border-strong: #6b7975;
+  --text-primary: #edf1ef;
+  --text-secondary: #b8c3bf;
+  --text-muted: #95a29d;
+  --accent-primary: #3fb69e;
+  --accent-hover: #62cbb4;
+  --accent-pressed: #36a08b;
+  --accent-subtle: #143a31;
+  --on-accent: #101514;
+  --focus-ring: #62cbb4;
+  --status-success: #86cf86;
+  --status-warning: #e2b45a;
+  --status-error: #f08f78;
+  --status-error-subtle: #3a1d18;
+  --hit-person-bg: #1c2a3e;
+  --hit-person-line: #93b3e3;
+  --hit-id-bg: #143a31;
+  --hit-id-line: #62cbb4;
+  --hit-address-bg: #332a17;
+  --hit-address-line: #d9b66a;
+  --unchecked-line: #6b7975;
+  --shadow-overlay: 0 0 0 1px var(--border-subtle);
+  --matsuba-100: #2e3122;
+  color-scheme: dark;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion: 0ms;
+  }
+}

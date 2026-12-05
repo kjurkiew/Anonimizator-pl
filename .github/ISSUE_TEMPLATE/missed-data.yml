@@ -1,0 +1,43 @@
+name: Pominięte albo błędnie wykryte dane
+description: Narzędzie nie znalazło danych osobowych albo oznaczyło coś, co nimi nie jest.
+title: 'Pominięte dane: '
+labels: [detection]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Nie wklejaj prawdziwych danych. Zastąp je zmyślonymi w tym samym formacie, na przykład innym nazwiskiem w tej samej odmianie albo numerem z tą samą liczbą cyfr.
+  - type: checkboxes
+    id: synthetic
+    attributes:
+      label: Dane w zgłoszeniu
+      options:
+        - label: Wszystkie dane w tym zgłoszeniu są zmyślone. Nie ma tu prawdziwych nazwisk, numerów ani adresów.
+          required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Co się stało
+      options:
+        - Narzędzie pominęło dane osobowe
+        - Narzędzie oznaczyło coś, co nie jest daną osobową
+    validations:
+      required: true
+  - type: textarea
+    id: sample
+    attributes:
+      label: Fragment tekstu ze zmyślonymi danymi
+      description: Jedno albo dwa zdania wokół miejsca, którego dotyczy zgłoszenie.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Co powinno zostać oznaczone, a co nie
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Wersja (stopka strony albo programu)

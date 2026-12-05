@@ -1,0 +1,13 @@
+.desktop-footer {
+  margin-top: calc(var(--space) * 6);
+  max-width: none;
+}
+.link-button {
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--link);
+  text-decoration: underline;
+  font: inherit;
+  cursor: pointer;
+}
