@@ -65,7 +65,7 @@ jobs:
           sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev patchelf
       - run: pnpm install --frozen-lockfile
       - name: Build installers
-        uses: tauri-apps/tauri-action@v0
+        uses: tauri-apps/tauri-action@v1
         id: tauri
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -76,7 +76,7 @@ jobs:
           tagName: ${{ env.TAG }}
           releaseName: ${{ env.TAG }}
           releaseDraft: false
-          includeUpdaterJson: false
+          uploadUpdaterJson: false
       # Code signing is prepared but off until a certificate exists (SignPath, Azure Trusted Signing or OV).
       # Set the repository variable SIGNING_ENABLED=true and the secrets it needs to turn it on.
       - name: Sign Windows installers
