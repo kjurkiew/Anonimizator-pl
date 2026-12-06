@@ -15,3 +15,6 @@ test/private/
 .DS_Store
 .env
 .env.*
+
+# Local instructions for Claude Code
+CLAUDE.md
