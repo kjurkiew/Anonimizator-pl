@@ -14,6 +14,22 @@ describe('synthetic corpus', () => {
     }
   });
 
+  // Metrics count any overlap as a hit, so a code replaced only in part ("[ZDROWIE_1].0") would
+  // still pass them. Check the output for a decimal tail left after a tag.
+  it('leaves no decimal tail after a replaced value', async () => {
+    const engine = await createEngine();
+    for (const d of generateCorpus()) {
+      const result = engine.run([
+        {
+          name: d.id,
+          segments: d.paragraphs.map((text, i) => ({ id: String(i), text })),
+          warnings: [],
+        },
+      ]);
+      for (const seg of result.documents[0]!.segments) expect(seg.output).not.toMatch(/\]\.\d/);
+    }
+  });
+
   it('meets the recall and precision thresholds', async () => {
     const ev = evaluate(await createEngine(), generateCorpus());
     expect(checkThresholds(ev)).toEqual([]);

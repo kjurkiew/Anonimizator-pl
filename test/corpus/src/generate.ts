@@ -533,6 +533,7 @@ function notatka(r: Rand, id: string): GoldDocument {
 
 const EN_PEOPLE = ['Johnathan Doe', 'Emily Clarke', 'Michael Turner', 'Sarah Bennett'];
 const ILLNESSES = ['cukrzyca typu 2', 'astma oskrzelowa', 'nadciśnienie tętnicze', 'padaczka'];
+const ICD10_CODES = ['J45.0', 'E11.9', 'I10', 'G40.3', 'S72.001', 'J45.01'];
 
 /** Incident report: a table (label cell, value cell) and the data types added after a DLP test. */
 function incydent(r: Rand, id: string): GoldDocument {
@@ -586,6 +587,11 @@ function incydent(r: Rand, id: string): GoldDocument {
     .n();
   b.t('Wyciąg z konta o numerze ')
     .p('IBAN', formatIban(genNrb(r), false, true))
+    .t('.')
+    .n();
+  // ICD-10 code with and without a decimal subcode; the sentence-ending dot is not part of it.
+  b.t(pick(r, ['Rozpoznanie: ', 'Karta wypisowa, kod ICD-10: ']))
+    .p('HEALTH', pick(r, ICD10_CODES))
     .t('.')
     .n();
   return { id, kind: 'incydent', ...b };

@@ -1,6 +1,6 @@
 # Stan prac
 
-Ostatnia aktualizacja: 2026-12-05.
+Ostatnia aktualizacja: 2026-12-06.
 
 ## Zrobione
 
@@ -28,7 +28,7 @@ Ostatnia aktualizacja: 2026-12-05.
 
 ## Podsumowanie
 
-Działa: strona (7 podstron) i program Tauri z tym samym silnikiem; DOCX, ODT, PDF, TXT, MD; anonimizacja i pseudonimizacja z mapą (opcjonalnie szyfrowaną) i przywracaniem; profile standardowy i ścisły; bramka szczątkowa blokuje pobranie i kopiowanie. Testy: 218 jednostkowych i korpusowych (Vitest), 31 w przeglądarce (Playwright + axe), 2 w Rust. Korpus: wszystkie kategorie powyżej progów.
+Działa: strona (7 podstron) i program Tauri z tym samym silnikiem; DOCX, ODT, PDF, TXT, MD; anonimizacja i pseudonimizacja z mapą (opcjonalnie szyfrowaną) i przywracaniem; profile standardowy i ścisły; bramka szczątkowa blokuje pobranie i kopiowanie. Testy: 222 jednostkowe i korpusowe (Vitest), 31 w przeglądarce (Playwright + axe), 2 w Rust. Korpus: wszystkie kategorie powyżej progów.
 
 ## Znane ograniczenia
 
