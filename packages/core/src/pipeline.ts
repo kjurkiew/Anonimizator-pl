@@ -39,6 +39,7 @@ const NUMERIC: ReadonlySet<EntityType> = new Set([
   'DRIVING_LICENSE',
   'DOCUMENT',
   'FOREIGN_ID',
+  'FARMER_ID',
 ]);
 
 interface WorkSpan extends Span {
