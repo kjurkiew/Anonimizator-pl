@@ -1,13 +1,25 @@
 <script lang="ts">
-  import type {
-    BatchResult,
-    Decision,
-    EntityType,
-    Leak,
-    MarkerStyle,
-    Mode,
-    Profile,
-    Warning,
+  import {
+    AI_CHAT_PRESET,
+    emptyList,
+    InvalidListError,
+    isEncryptedList,
+    listToDecisions,
+    mergeList,
+    readList,
+    serializeList,
+    WrongPasswordError,
+    type BatchResult,
+    type ConfidentialMark,
+    type CustomList,
+    type Decision,
+    type EntityType,
+    type FileNameMode,
+    type Leak,
+    type MarkerStyle,
+    type Mode,
+    type Profile,
+    type Warning,
   } from '@anonimizator/core';
   import { onMount, tick } from 'svelte';
   import { pluralize, t } from '../i18n';
@@ -41,10 +53,25 @@
 
   // Settings
   let mode: Mode = $state('anonymize');
-  let profile: Profile = $state('standard');
+  // "ai" is a preset on top of the strict profile (ADR 0007).
+  let preset: 'standard' | 'strict' | 'ai' = $state('standard');
+  const profile: Profile = $derived(preset === 'standard' ? 'standard' : 'strict');
   let marker: MarkerStyle = $state('tag');
   let replaceCaseNumbers = $state(false);
   let keepYear = $state(false);
+  let hideAmounts = $state(false);
+  let hideParameters = $state(false);
+  let fileName: FileNameMode = $state('replace');
+
+  // Custom list: phrases to hide or ignore, kept in memory until saved to a file (ADR 0008).
+  let list: CustomList = $state(emptyList());
+  let listPassword = $state('');
+  let pendingList = $state('');
+  let listInput: HTMLInputElement | undefined = $state();
+
+  // Selection in the output preview, for copying a fragment.
+  let outputEl: HTMLElement | undefined = $state();
+  let selectedText = $state('');
   let removeImages = $state(false);
   let acceptChanges = $state(true);
   let removeComments = $state(true);
@@ -65,8 +92,33 @@
     outcomes.some((o) => 'format' in o && (o.format === 'docx' || o.format === 'odt')),
   );
   const blocked = $derived(leaks.length > 0);
+  const confidential: Array<ConfidentialMark & { doc: string }> = $derived(
+    (result?.documents ?? []).flatMap((d) => d.confidential.map((m) => ({ ...m, doc: d.name }))),
+  );
+
+  function choosePreset(p: 'standard' | 'strict' | 'ai') {
+    preset = p;
+    hideAmounts = p !== 'standard';
+    if (p === 'ai') {
+      marker = AI_CHAT_PRESET.marker ?? 'tag';
+      replaceCaseNumbers = AI_CHAT_PRESET.replaceCaseNumbers ?? true;
+      hideParameters = AI_CHAT_PRESET.hideParameters ?? false;
+      fileName = AI_CHAT_PRESET.fileName ?? 'replace';
+    }
+  }
+
+  function onSelectionChange() {
+    const sel = document.getSelection();
+    if (!sel || sel.isCollapsed || !outputEl) {
+      selectedText = '';
+      return;
+    }
+    const inside = (n: Node | null) => !!n && outputEl!.contains(n);
+    selectedText = inside(sel.anchorNode) && inside(sel.focusNode) ? sel.toString() : '';
+  }
 
   onMount(() => {
+    document.addEventListener('selectionchange', onSelectionChange);
     client
       .call({ type: 'init' })
       .then(() =>
@@ -76,6 +128,7 @@
       )
       .then(() => (status = 'ready'))
       .catch(() => (status = 'failed'));
+    return () => document.removeEventListener('selectionchange', onSelectionChange);
   });
 
   function readSettings() {
@@ -88,7 +141,17 @@
   }
 
   function options() {
-    return { mode, profile, marker, replaceCaseNumbers, keepYear };
+    return {
+      mode,
+      profile,
+      marker,
+      replaceCaseNumbers,
+      keepYear,
+      hideAmounts,
+      hideParameters,
+      fileName,
+      warnConfidential: true,
+    };
   }
 
   async function addFiles(list: FileList | File[] | InputFile[]) {
@@ -162,7 +225,11 @@
     const r = await client.call({
       type: 'run',
       options: options(),
-      decisions: $state.snapshot(decisions) as Decision[],
+      // The custom list comes first, so decisions made in this session win.
+      decisions: [
+        ...listToDecisions($state.snapshot(list) as CustomList),
+        ...($state.snapshot(decisions) as Decision[]),
+      ],
     });
     result = r.result;
     ids = r.ids;
@@ -207,6 +274,7 @@
 
   function leakText(l: Leak): string {
     const e = entityMap.get(l.entityKey);
+    if (l.paragraph === 0) return t('messages.gateName', { word: l.text, tag: `[${l.tag}]` });
     return t(e?.type === 'PERSON' ? 'messages.gate' : 'messages.gateOther', {
       word: l.text,
       p: l.paragraph,
@@ -242,8 +310,11 @@
           ),
         ),
     });
-    const base = src.result.name.replace(/\.[^.]+$/, '');
-    return { name: `${base}.anon.pdf`, bytes, mime: 'application/pdf' };
+    return {
+      name: `${src.result.outputName || 'dokument'}.anon.pdf`,
+      bytes,
+      mime: 'application/pdf',
+    };
   }
 
   async function downloadResult() {
@@ -289,10 +360,8 @@
   async function downloadMap() {
     if (!result?.map) return;
     const { json } = await client.call({ type: 'map', password: password || undefined });
-    const base =
-      ids.length === 1
-        ? result.documents[0]!.name.replace(/\.[^.]+$/, '') || 'dokument'
-        : 'anonimizator';
+    // The output name, not the original one: the original may contain the data that was hidden.
+    const base = ids.length === 1 ? result.documents[0]!.outputName || 'dokument' : 'anonimizator';
     const where = await platform.save({
       name: `${base}.mapa-pii.json`,
       bytes: new TextEncoder().encode(json),
@@ -310,6 +379,74 @@
     notice = t('step4.copied', { n: text.length, chars: pluralize('step4.chars', text.length) });
   }
 
+  async function copySelection() {
+    error = '';
+    notice = '';
+    if (blocked || !result) return;
+    const text = selectedText;
+    if (!text.trim()) {
+      notice = t('step4.selectFirst');
+      return;
+    }
+    const { leaks: found } = await client.call({ type: 'check', text });
+    if (found.length) {
+      const l = found[0]!;
+      error = t('step4.fragmentLeak', { word: l.text, tag: `[${l.tag}]` });
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch {
+      error = t('step4.copyFailed');
+      return;
+    }
+    notice = t('step4.copied', { n: text.length, chars: pluralize('step4.chars', text.length) });
+  }
+
+  function listCounts(l: CustomList) {
+    return { h: l.hide.length, i: l.ignore.length };
+  }
+
+  async function openList(json: string) {
+    error = '';
+    notice = '';
+    if (isEncryptedList(json) && !listPassword) {
+      pendingList = json;
+      notice = t('list.passwordNeeded');
+      return;
+    }
+    try {
+      list = await readList(json, listPassword || undefined);
+      pendingList = '';
+      notice = t('list.loaded', listCounts(list));
+      if (result) await run();
+    } catch (e) {
+      if (e instanceof WrongPasswordError) {
+        pendingList = json;
+        error = t('list.wrongPassword');
+      } else if (e instanceof InvalidListError) error = t('list.invalid');
+      else error = t('messages.workerError');
+    }
+  }
+
+  async function saveList() {
+    error = '';
+    const merged = mergeList(
+      $state.snapshot(list) as CustomList,
+      $state.snapshot(decisions) as Decision[],
+    );
+    const json = await serializeList(merged, listPassword || undefined);
+    const where = await platform.save({
+      name: 'anonimizator.lista.json',
+      bytes: new TextEncoder().encode(json),
+      mime: 'application/json',
+    });
+    if (where) {
+      list = merged;
+      notice = t('step4.saved', { name: where });
+    }
+  }
+
   async function clearAll() {
     if (!confirm(t('step4.clearConfirm'))) return;
     status = 'loading';
@@ -317,6 +454,9 @@
     outcomes = [];
     result = undefined;
     decisions = [];
+    list = emptyList();
+    listPassword = '';
+    pendingList = '';
     password = '';
     notice = '';
     error = '';
@@ -502,13 +642,36 @@
         <fieldset>
           <legend>{t('step2.profile')}</legend>
           <label>
-            <input type="radio" bind:group={profile} value="standard" />
+            <input
+              type="radio"
+              name="preset"
+              value="standard"
+              checked={preset === 'standard'}
+              onchange={() => choosePreset('standard')}
+            />
             {t('step2.profileStandard')}
           </label>
           <label>
-            <input type="radio" bind:group={profile} value="strict" />
+            <input
+              type="radio"
+              name="preset"
+              value="strict"
+              checked={preset === 'strict'}
+              onchange={() => choosePreset('strict')}
+            />
             {t('step2.profileStrict')}
             <span class="small muted">({t('step2.profileStrictHelp')})</span>
+          </label>
+          <label>
+            <input
+              type="radio"
+              name="preset"
+              value="ai"
+              checked={preset === 'ai'}
+              onchange={() => choosePreset('ai')}
+            />
+            {t('step2.profileAi')}
+            <span class="small muted">({t('step2.profileAiHelp')})</span>
           </label>
         </fieldset>
         <fieldset>
@@ -537,6 +700,14 @@
               {t('step2.keepYear')}
             </label>{/if}
           <label>
+            <input type="checkbox" bind:checked={hideAmounts} />
+            {t('step2.hideAmounts')}
+          </label>
+          <label>
+            <input type="checkbox" bind:checked={hideParameters} />
+            {t('step2.hideParameters')}
+          </label>
+          <label>
             <input type="checkbox" bind:checked={removeImages} />
             {t('step2.removeImages')}
           </label>
@@ -550,6 +721,55 @@
               {t('step2.removeComments')}
             </label>
           {/if}
+        </fieldset>
+        <fieldset>
+          <legend>{t('step2.fileName')}</legend>
+          <label>
+            <input type="radio" bind:group={fileName} value="replace" />
+            {t('step2.fileNameReplace')}
+          </label>
+          <label>
+            <input type="radio" bind:group={fileName} value="neutral" />
+            {t('step2.fileNameNeutral')}
+          </label>
+        </fieldset>
+        <fieldset class="custom-list">
+          <legend>{t('list.title')}</legend>
+          <p class="small muted">{t('list.help')}</p>
+          <p class="small" data-testid="list-count">{t('list.count', listCounts(list))}</p>
+          <label class="stack">
+            <span>{t('list.password')}</span>
+            <input type="password" autocomplete="off" bind:value={listPassword} />
+          </label>
+          <p class="list-actions">
+            <button type="button" class="button small secondary" onclick={() => listInput?.click()}>
+              {t('list.load')}
+            </button>
+            {#if pendingList}
+              <button type="button" class="button small" onclick={() => openList(pendingList)}>
+                {t('list.open')}
+              </button>
+            {/if}
+            <button type="button" class="button small secondary" onclick={saveList}>
+              {t('list.save')}
+            </button>
+          </p>
+          <p class="small muted">{t('list.saveHelp')}</p>
+          <input
+            bind:this={listInput}
+            class="visually-hidden"
+            type="file"
+            accept=".json,application/json"
+            tabindex="-1"
+            aria-hidden="true"
+            data-testid="list-input"
+            onchange={async (e) => {
+              const el = e.currentTarget as HTMLInputElement;
+              const f = el.files?.[0];
+              el.value = '';
+              if (f) await openList(await f.text());
+            }}
+          />
         </fieldset>
         {#if hasPdf}
           <fieldset>
@@ -591,6 +811,29 @@
     <section class="block" aria-labelledby="h-review">
       <h2 id="h-review" tabindex="-1" bind:this={reviewHeading}>{t('step3.title')}</h2>
       <p class="muted">{t('step3.help')}</p>
+      {#if confidential.length}
+        <div class="msg warn confidential" role="status" data-testid="confidential">
+          <p>{t('confidential.text')}</p>
+          <p>
+            {t('confidential.count', {
+              n: confidential.length,
+              marks: pluralize('confidential.marks', confidential.length),
+            })}
+          </p>
+          <ul>
+            {#each confidential.slice(0, 5) as m, i (i)}
+              <li>
+                {m.paragraph === 0
+                  ? t('confidential.placeName', { doc: m.doc, text: m.text })
+                  : t('confidential.place', { doc: m.doc, p: m.paragraph, text: m.text })}
+              </li>
+            {/each}
+            {#if confidential.length > 5}<li>
+                {t('confidential.more', { n: confidential.length - 5 })}
+              </li>{/if}
+          </ul>
+        </div>
+      {/if}
       {#if result.documents.length > 1}
         <div class="tabs" role="tablist">
           {#each result.documents as d, i (i)}
@@ -644,6 +887,10 @@
       {:else}
         <p class="ok">{t('step4.gateOk')}</p>
       {/if}
+      {#if confidential.length}<p class="msg warn">{t('confidential.reminder')}</p>{/if}
+      <p class="small muted" data-testid="output-name">
+        {t('step4.fileName', { name: result.documents[docIndex]!.outputName })}
+      </p>
       <div class="export-row">
         <button
           type="button"
@@ -664,6 +911,33 @@
           {t('step4.copy')}
         </button>
       </div>
+      <h3 class="small-heading">{t('step4.preview')}</h3>
+      <p class="small muted">{t('step4.previewHelp')}</p>
+      <!-- A scrollable region must be focusable, so keyboard users can scroll and select text. -->
+      <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+      <div
+        class="output"
+        bind:this={outputEl}
+        tabindex="0"
+        role="region"
+        aria-label={t('step4.preview')}
+        data-testid="output"
+      >
+        {#each result.documents[docIndex]!.segments as seg (seg.id)}
+          {#if seg.output.trim()}<p>{seg.output}</p>{/if}
+        {/each}
+      </div>
+      <p>
+        <button
+          type="button"
+          class="button secondary small"
+          onclick={copySelection}
+          disabled={blocked}
+          aria-disabled={blocked}
+        >
+          {t('step4.copySelection')}
+        </button>
+      </p>
       {#if mode === 'pseudonymize' && result.map}
         <div class="map">
           <label>
@@ -901,6 +1175,41 @@
   }
   .export.blocked {
     border-top-color: var(--error);
+  }
+  .output {
+    max-height: 20rem;
+    overflow: auto;
+    padding: var(--space);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius);
+    background: var(--surface);
+    white-space: pre-wrap;
+    user-select: text;
+  }
+  .output p {
+    margin: 0 0 0.75em;
+  }
+  .confidential {
+    padding: var(--space) calc(var(--space) * 1.5);
+    border-left: 4px solid var(--status-warning);
+    background: var(--surface);
+  }
+  .confidential p {
+    margin: 0 0 0.5em;
+  }
+  .confidential ul {
+    margin: 0.25em 0 0;
+    padding-left: 1.25em;
+  }
+  .custom-list .stack {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25em;
+  }
+  .list-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5em;
   }
   .export-row {
     display: flex;
