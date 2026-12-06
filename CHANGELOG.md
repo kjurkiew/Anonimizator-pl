@@ -1,6 +1,6 @@
 # Changelog
 
-## [0.3.0](https://github.com/kjurkiew/Anonimizator-pl/compare/v0.2.0...v0.3.0) (2026-12-06)
+## 0.3.0 (2026-12-06)
 
 
 ### Nowe funkcje
