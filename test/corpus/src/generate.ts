@@ -605,3 +605,395 @@ export function generateCorpus(count = 120, seed = 2026): GoldDocument[] {
     KINDS[i % KINDS.length]!(r, `doc-${String(i + 1).padStart(3, '0')}`),
   );
 }
+
+// ---------------------------------------------------------------------------------------------
+// Documents of construction and energy projects, evaluated with the AI chat preset.
+// Parcels, references, amounts and coordinates are invented. Some numbers in the text are
+// distractors that must stay: "art. 12/3", "§ 3 ust. 1/2", a 1/2 share, percentages, power.
+
+const VILLAGES: Array<[string, string]> = [
+  ['Nowa Wieś', 'Nowej Wsi'],
+  ['Stara Wieś', 'Starej Wsi'],
+  ['Zalesie', 'Zalesia'],
+  ['Kamionka', 'Kamionki'],
+  ['Dąbrówka', 'Dąbrówki'],
+];
+// Municipalities outside the sample dictionary: found only through the "gmina" trigger.
+const MUNICIPALITIES = ['Kobylnica', 'Borowo', 'Lipnica', 'Wierzbno', 'Zielonka'];
+const COUNTIES = ['płoński', 'sierpecki', 'żuromiński', 'mławski'];
+const OFFICES = ['RI', 'OŚ', 'GKN', 'WOŚ-II', 'RGO', 'IGK'];
+const JRWA_CLASSES = ['6733', '6220', '6621', '7021', '6730'];
+
+function grp(n: number): string {
+  return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+}
+
+const ONES = ['', 'jeden', 'dwa', 'trzy', 'cztery', 'pięć', 'sześć', 'siedem', 'osiem', 'dziewięć'];
+const TEENS = [
+  'dziesięć',
+  'jedenaście',
+  'dwanaście',
+  'trzynaście',
+  'czternaście',
+  'piętnaście',
+  'szesnaście',
+  'siedemnaście',
+  'osiemnaście',
+  'dziewiętnaście',
+];
+const TENS = [
+  '',
+  '',
+  'dwadzieścia',
+  'trzydzieści',
+  'czterdzieści',
+  'pięćdziesiąt',
+  'sześćdziesiąt',
+  'siedemdziesiąt',
+  'osiemdziesiąt',
+  'dziewięćdziesiąt',
+];
+const HUNDREDS = [
+  '',
+  'sto',
+  'dwieście',
+  'trzysta',
+  'czterysta',
+  'pięćset',
+  'sześćset',
+  'siedemset',
+  'osiemset',
+  'dziewięćset',
+];
+
+function below1000(n: number): string[] {
+  const out = [HUNDREDS[Math.floor(n / 100)]!];
+  const rest = n % 100;
+  if (rest >= 10 && rest < 20) out.push(TEENS[rest - 10]!);
+  else out.push(TENS[Math.floor(rest / 10)]!, ONES[rest % 10]!);
+  return out.filter(Boolean);
+}
+
+function scaleWord(n: number, forms: [string, string, string]): string {
+  if (n === 1) return forms[0];
+  const t = n % 100;
+  const u = n % 10;
+  return u >= 2 && u <= 4 && (t < 12 || t > 14) ? forms[1] : forms[2];
+}
+
+/** Polish words for a whole number below a billion: 150000 → "sto pięćdziesiąt tysięcy". */
+export function numberWords(n: number): string {
+  const parts: string[] = [];
+  const millions = Math.floor(n / 1e6);
+  const thousands = Math.floor((n % 1e6) / 1e3);
+  const rest = n % 1e3;
+  if (millions)
+    parts.push(
+      ...(millions === 1 ? [] : below1000(millions)),
+      scaleWord(millions, ['milion', 'miliony', 'milionów']),
+    );
+  if (thousands)
+    parts.push(
+      ...(thousands === 1 ? [] : below1000(thousands)),
+      scaleWord(thousands, ['tysiąc', 'tysiące', 'tysięcy']),
+    );
+  parts.push(...below1000(rest));
+  return parts.join(' ');
+}
+
+/** An amount in one of the common formats. */
+function money(r: Rand, min = 10, max = 2000): { text: string; value: number } {
+  const value = int(r, min, max) * 500;
+  const k = value % 1000 === 0;
+  const formats = [
+    `${grp(value)},00 zł`,
+    `${grp(value)} zł`,
+    `${grp(value).replace(/ /g, '.')},00 PLN`,
+    ...(k ? [`${value / 1000} tys. zł`] : []),
+    `EUR ${grp(value)}`,
+    `${grp(value)} euro`,
+  ];
+  return { text: pick(r, formats), value };
+}
+
+function parcel(r: Rand): string {
+  return r() < 0.75 ? `${int(r, 1, 999)}/${int(r, 1, 40)}` : String(int(r, 100, 999));
+}
+
+function jrwa(r: Rand): string {
+  const tail = r() < 0.4 ? `.${pick(r, ['AB', 'JK', 'MN', 'KW'])}` : '';
+  return `${pick(r, OFFICES)}.${pick(r, JRWA_CLASSES)}.${int(r, 1, 99)}.${int(r, 2023, 2026)}${tail}`;
+}
+
+function contractNo(r: Rand): string {
+  const y = int(r, 2023, 2026);
+  return pick(r, [
+    `UD/${int(r, 1, 99)}/${y}`,
+    `${int(r, 1, 99)}/${y}/BG`,
+    `DS-${int(r, 1, 999)}/${y}`,
+  ]);
+}
+
+function coordinates(r: Rand): string {
+  const two = (n: number) => String(n).padStart(2, '0');
+  switch (int(r, 0, 2)) {
+    case 0:
+      return `${(49.5 + r() * 4.5).toFixed(6)}, ${(14.5 + r() * 9).toFixed(6)}`;
+    case 1:
+      return `N ${int(r, 49, 54)}°${two(int(r, 0, 59))}'${two(int(r, 0, 59))}" E ${int(r, 15, 23)}°${two(int(r, 0, 59))}'${two(int(r, 0, 59))}"`;
+    default:
+      return `X = ${int(r, 5450000, 6070000)},${int(r, 10, 99)} Y = ${int(r, 5500000, 7600000)},${int(r, 10, 99)}`;
+  }
+}
+
+function farmerId(r: Rand): string {
+  return '0' + String(int(r, 10000000, 99999999));
+}
+
+function precinct(b: Builder, r: Rand): void {
+  const [nom, gen] = pick(r, VILLAGES);
+  if (r() < 0.3) b.t('obręb ewidencyjny ').p('PRECINCT', `00${int(r, 10, 99)}`);
+  else if (r() < 0.5) b.t('obręb ').p('PRECINCT', nom);
+  else b.t('w obrębie ').p('PRECINCT', gen);
+}
+
+function dzierzawa(r: Rand, id: string): GoldDocument {
+  const b = new Builder();
+  const owner = person(r);
+  const firm = company(r);
+  const rent = money(r, 20, 120);
+  const parcels = [parcel(r), parcel(r), parcel(r)];
+  b.t('Umowa dzierżawy gruntu nr ')
+    .p('REFERENCE', contractNo(r))
+    .t(' zawarta w dniu ')
+    .p('DATE', '12.03.2025 r.')
+    .n();
+  b.t('Wydzierżawiający: ')
+    .p('PERSON', owner.nom)
+    .t(', PESEL ')
+    .p('PESEL', genPesel(r))
+    .t(', zam. ')
+    .p('ADDRESS', address(r))
+    .t(', numer identyfikacyjny producenta ')
+    .p('FARMER_ID', farmerId(r))
+    .t('.')
+    .n();
+  b.t('Dzierżawca: ')
+    .p('COMPANY', firm.full)
+    .t(', NIP ')
+    .p('NIP', formatNip(genNip(r), int(r, 0, 3)))
+    .t('.')
+    .n();
+  b.t('§ 1. Przedmiotem dzierżawy są działki ewidencyjne nr ')
+    .p('PARCEL', parcels[0]!)
+    .t(', ')
+    .p('PARCEL', parcels[1]!)
+    .t(' i ')
+    .p('PARCEL', parcels[2]!)
+    .t(', położone: ');
+  precinct(b, r);
+  b.t(', gmina ')
+    .p('CITY', pick(r, MUNICIPALITIES))
+    .t(', powiat ')
+    .p('CITY', pick(r, COUNTIES))
+    .t('. Grunt jest przeznaczony pod biogazownię rolniczą o mocy 0,499 MWe.')
+    .n();
+  b.t('§ 2. Czynsz dzierżawny wynosi ')
+    .p('AMOUNT', `${grp(rent.value)},00 zł`)
+    .t(' (słownie: ');
+  b.p('AMOUNT', `${numberWords(rent.value)} złotych 00/100`)
+    .t(') rocznie. Kara umowna wynosi 10% czynszu, zgodnie z art. 12/3 regulaminu.')
+    .n();
+  b.t(
+    'Udział Wydzierżawiającego w nieruchomości wynosi 1/2, a § 3 ust. 1/2 stosuje się odpowiednio.',
+  ).n();
+  b.t('Współrzędne środka działki: ').p('COORDINATES', coordinates(r)).t('.').n();
+  b.t('Wydzierżawiający oświadcza, że działka nr ')
+    .p('PARCEL', parcels[0]!)
+    .t(' nie jest obciążona prawami osób trzecich.')
+    .n();
+  return { id, kind: 'dzierzawa', ...b };
+}
+
+function dostawaSubstratu(r: Rand, id: string): GoldDocument {
+  const b = new Builder();
+  const farmer = person(r);
+  const firm = company(r);
+  const rate = int(r, 80, 600);
+  const total = money(r, 100, 1000);
+  b.t('Umowa dostawy substratu nr ').p('REFERENCE', contractNo(r)).n();
+  b.t('Dostawca: ')
+    .p('PERSON', farmer.nom)
+    .t(', zam. ')
+    .p('ADDRESS', address(r))
+    .t(', nr producenta ')
+    .p('FARMER_ID', farmerId(r))
+    .t(', rachunek ')
+    .p('IBAN', formatIban(genNrb(r), r() < 0.5, true))
+    .t('.')
+    .n();
+  b.t('Odbiorca: ').p('COMPANY', firm.full).t('.').n();
+  const a = int(r, 100, 899);
+  b.t('Dostawca dostarczy 12 000 t/rok kiszonki z kukurydzy z działek nr ')
+    .p('PARCEL', `${a}/1`)
+    .t('–')
+    .p('PARCEL', `${a}/${int(r, 3, 9)}`)
+    .t(', ');
+  precinct(b, r);
+  b.t(', gmina ').p('CITY', pick(r, MUNICIPALITIES)).t('.').n();
+  b.t('Cena wynosi ')
+    .p('AMOUNT', `${rate} zł/t`)
+    .t(' netto. Łączne wynagrodzenie w roku nie przekroczy ')
+    .p('AMOUNT', total.text)
+    .t('.')
+    .n();
+  b.t(
+    'Za niedostarczenie substratu Dostawca zapłaci karę 5% wartości dostawy (poz. 12/3 harmonogramu).',
+  ).n();
+  b.t('Kontakt w sprawie dostaw: tel. ')
+    .p('PHONE', genPhone(r, int(r, 0, 3)))
+    .t('.')
+    .n();
+  return { id, kind: 'dostawa-substratu', ...b };
+}
+
+function warunkiPrzylaczenia(r: Rand, id: string): GoldDocument {
+  const b = new Builder();
+  const contact = person(r);
+  const firm = company(r);
+  const fee = money(r, 4, 40);
+  const y = int(r, 2024, 2026);
+  b.t('Wniosek o określenie warunków przyłączenia do sieci elektroenergetycznej').n();
+  b.t('Nr wniosku: ')
+    .p('REFERENCE', `WP/${int(r, 100000, 999999)}/${y}`)
+    .n();
+  b.t('Wnioskodawca: ')
+    .p('COMPANY', firm.full)
+    .t(', NIP ')
+    .p('NIP', formatNip(genNip(r), int(r, 0, 3)))
+    .t(', adres: ')
+    .p('ADDRESS', address(r))
+    .n();
+  b.t('Osoba do kontaktu: ')
+    .p('PERSON', contact.nom)
+    .t(', tel. ')
+    .p('PHONE', genPhone(r, int(r, 0, 3)))
+    .t(', e-mail ')
+    .p('EMAIL', email(contact, r))
+    .n();
+  const teryt = `${int(r, 100000, 329999)}_${int(r, 1, 5)}.00${int(r, 10, 99)}.${parcel(r)}`;
+  b.t('Lokalizacja obiektu: dz. ewid. nr ')
+    .p('PARCEL', parcel(r))
+    .t(', identyfikator działki ')
+    .p('PARCEL', teryt)
+    .t(', ');
+  precinct(b, r);
+  b.t('.').n();
+  b.t('Współrzędne punktu przyłączenia: ').p('COORDINATES', coordinates(r)).t('.').n();
+  b.t('Moc przyłączeniowa: 0,499 MW. Planowana produkcja: 4 000 MWh/rok.').n();
+  b.t('Opłata za wniosek: ').p('AMOUNT', fee.text).t('.').n();
+  b.t('Dotyczy pisma znak ')
+    .p('REFERENCE', jrwa(r))
+    .t(' z dnia ')
+    .p('DATE', '2.02.2025 r.')
+    .t('.')
+    .n();
+  return { id, kind: 'warunki-przylaczenia', ...b };
+}
+
+function decyzjaSrodowiskowa(r: Rand, id: string): GoldDocument {
+  const b = new Builder();
+  const party = person(r);
+  const firm = company(r);
+  const first = parcel(r);
+  b.t('Wójt Gminy ').p('CITY', pick(r, MUNICIPALITIES)).n();
+  b.t('Znak: ').p('REFERENCE', jrwa(r)).n();
+  b.t('DECYZJA nr ')
+    .p('REFERENCE', `${int(r, 1, 60)}/${int(r, 2023, 2026)}`)
+    .t(' o środowiskowych uwarunkowaniach')
+    .n();
+  b.t(
+    'Na podstawie art. 71 ust. 2 pkt 2 ustawy o udostępnianiu informacji o środowisku, po rozpatrzeniu wniosku ',
+  )
+    .p('COMPANY', firm.full)
+    .t(' orzekam:')
+    .n();
+  b.t(
+    'określić środowiskowe uwarunkowania dla budowy biogazowni rolniczej o mocy do 0,999 MWe na działkach nr ',
+  )
+    .p('PARCEL', first)
+    .t(', ')
+    .p('PARCEL', parcel(r))
+    .t(', ');
+  precinct(b, r);
+  b.t('.').n();
+  b.t('Teren inwestycji leży w punkcie o współrzędnych ')
+    .p('COORDINATES', coordinates(r))
+    .t(', zgodnie z § 3 ust. 1/2 rozporządzenia.')
+    .n();
+  b.t('Strona postępowania: ')
+    .p('PERSON', party.nom)
+    .t(', właściciel działki nr ')
+    .p('PARCEL', first)
+    .t('.')
+    .n();
+  return { id, kind: 'decyzja-srodowiskowa', ...b };
+}
+
+function ofertaTajemnica(r: Rand, id: string): GoldDocument {
+  const b = new Builder();
+  const signer = person(r);
+  const buyer = company(r);
+  let seller = company(r);
+  while (seller.bare === buyer.bare) seller = company(r);
+  const net = int(r, 200, 4000) * 1000;
+  const gross = Math.round(net * 1.23);
+  b.t('OFERTA').n();
+  b.t(
+    'Informacje zawarte w załącznikach nr 3–5 stanowią tajemnicę przedsiębiorstwa i nie mogą być udostępniane.',
+  ).n();
+  b.t('Zamawiający: ')
+    .p('COMPANY', buyer.full)
+    .t('. Wykonawca: ')
+    .p('COMPANY', seller.full)
+    .t(', NIP ')
+    .p('NIP', formatNip(genNip(r), int(r, 0, 3)))
+    .t('.')
+    .n();
+  b.t('Dotyczy postępowania znak ')
+    .p('REFERENCE', `ZP.271.${int(r, 1, 40)}.${int(r, 2024, 2026)}`)
+    .t('.')
+    .n();
+  b.t('Cena ofertowa: ')
+    .p('AMOUNT', `${grp(net)},00 zł netto`)
+    .t(', tj. ')
+    .p('AMOUNT', `${grp(gross)},00 zł brutto`)
+    .t(' (słownie: ')
+    .p('AMOUNT', `${numberWords(gross)} złotych 00/100`)
+    .t(').')
+    .n();
+  b.t('Termin realizacji: 14 miesięcy. Kary umowne: 0,2% wynagrodzenia za każdy dzień zwłoki.').n();
+  b.t('Osoba upoważniona: ')
+    .p('PERSON', signer.nom)
+    .t(', tel. ')
+    .p('PHONE', genPhone(r, int(r, 0, 3)))
+    .t('.')
+    .n();
+  return { id, kind: 'oferta-tajemnica', ...b };
+}
+
+const PROJECT_KINDS = [
+  dzierzawa,
+  dostawaSubstratu,
+  warunkiPrzylaczenia,
+  decyzjaSrodowiskowa,
+  ofertaTajemnica,
+];
+
+/** Construction and energy project documents, evaluated with the AI chat preset. */
+export function generateProjectCorpus(count = 60, seed = 2027): GoldDocument[] {
+  const r = rng(seed);
+  return Array.from({ length: count }, (_, i) =>
+    PROJECT_KINDS[i % PROJECT_KINDS.length]!(r, `proj-${String(i + 1).padStart(3, '0')}`),
+  );
+}

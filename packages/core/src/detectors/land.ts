@@ -17,10 +17,10 @@ const TRIGGER = new RegExp(
     [
       'dz\\.\\s*ewid\\.',
       'dz\\.',
-      'dział[kc]\\p{L}*(?:\\s+ewidencyjn\\p{L}*)?',
-      'nr\\.?\\s+ewid(?:\\.|encyjn\\p{L}*)(?:\\s+dział[kc]\\p{L}*)?',
-      'numer\\p{L}*\\s+ewidencyjn\\p{L}*(?:\\s+dział[kc]\\p{L}*)?',
-      '(?:nr|numer\\p{L}*)\\.?\\s+dział[kc]\\p{L}*(?:\\s+ewidencyjn\\p{L}*)?',
+      'dział(?:ek|[kc]\\p{L}*)(?:\\s+ewidencyjn\\p{L}*)?',
+      'nr\\.?\\s+ewid(?:\\.|encyjn\\p{L}*)(?:\\s+dział(?:ek|[kc]\\p{L}*))?',
+      'numer\\p{L}*\\s+ewidencyjn\\p{L}*(?:\\s+dział(?:ek|[kc]\\p{L}*))?',
+      '(?:nr|numer\\p{L}*)\\.?\\s+dział(?:ek|[kc]\\p{L}*)(?:\\s+ewidencyjn\\p{L}*)?',
     ].join('|') +
     ')(?:\\s+(?:o\\s+)?(?:nr|numer\\p{L}*)\\.?)?\\s*:?\\s*',
   'giu',
@@ -28,7 +28,7 @@ const TRIGGER = new RegExp(
 
 /** The label cell of a table row: "Nr działki", "Działka ewidencyjna", "dz. nr". */
 const LABEL_CELL =
-  /(?:dział[kc]\p{L}*|dz\.(?:\s*ewid\.)?|ewid(?:\.|encyjn\p{L}*))(?:\s+(?:ewidencyjn\p{L}*|nr|numer\p{L}*)\.?)*\s*:?\s*$/u;
+  /(?:dział(?:ek|[kc]\p{L}*)|dz\.(?:\s*ewid\.)?|ewid(?:\.|encyjn\p{L}*))(?:\s+(?:ewidencyjn\p{L}*|nr|numer\p{L}*)\.?)*\s*:?\s*$/u;
 
 /** Parcel identifier from the land register (TERYT): 141201_1.0001.123/4, 141201_1.0001.AR_3.123/4. */
 const TERYT_ID =

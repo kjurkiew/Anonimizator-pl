@@ -15,6 +15,7 @@ describe('land parcels', () => {
       'działkę nr 123/4',
       'działce ewidencyjnej nr 123/4',
       'działkami nr 123/4',
+      'z działek nr 123/4',
       'nr ewid. 123/4',
       'nr ewidencyjny 123/4',
       'numer działki 123/4',
