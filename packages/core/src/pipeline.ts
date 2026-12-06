@@ -6,6 +6,7 @@ import { normalize, toOriginal } from './normalize';
 import { resolveOverlaps } from './resolve';
 import { tokenize } from './tokenize';
 import {
+  amountsHidden,
   CATEGORY_OF,
   DEFAULT_OPTIONS,
   TAG_OF,
@@ -471,6 +472,8 @@ export class Engine {
       if (e.type === 'CASE_NUMBER' && !(options.replaceCaseNumbers || options.profile === 'strict'))
         enabled = false;
       if (e.type === 'DATE' && options.profile !== 'strict') enabled = false;
+      if (e.type === 'AMOUNT' && !amountsHidden(options)) enabled = false;
+      if (e.type === 'PARAMETER' && !options.hideParameters) enabled = false;
       if (!e.detected) enabled = false;
       const t = toggles.get(e.key);
       if (t !== undefined) enabled = t;
