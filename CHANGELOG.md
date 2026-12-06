@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.1](https://github.com/kjurkiew/Anonimizator-pl/compare/v0.3.0...v0.3.1) (2026-12-06)
+
+
+### Dokumentacja
+
+* drop the dead v0.2.0 compare link from the changelog ([#9](https://github.com/kjurkiew/Anonimizator-pl/issues/9)) ([98442c4](https://github.com/kjurkiew/Anonimizator-pl/commit/98442c480eea9671d71f4b14d61d612172d9d02a))
+
 ## 0.3.0 (2026-12-06)
 
 
