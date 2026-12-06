@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 320" width="1280" height="320" role="img" aria-labelledby="title desc">
+  <title id="title">Anonimizator</title>
+  <desc id="desc">Usuwa dane osobowe z dokumentów lokalnie, bez sieci. Przykład: imię, PESEL i telefon zamienione na znaczniki, adres zakryty paskiem.</desc>
+  <rect width="1280" height="320" rx="12" fill="#f3f5f4"/>
+  <rect x="80" y="76" width="44" height="22" fill="#116a5b"/>
+  <text x="144" y="99" font-family="'Source Serif 4', Georgia, 'Times New Roman', serif" font-size="44" font-weight="600" fill="#131817">Anonimizator</text>
+  <text x="80" y="152" font-family="'Source Sans 3', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="22" fill="#56625e">Usuwa dane osobowe z dokumentów DOCX, ODT, PDF, TXT i MD, zanim wyślesz je do AI. Lokalnie, bez sieci.</text>
+  <rect x="80.5" y="198.5" width="880" height="80" rx="2" fill="#ffffff" stroke="#d3dbd8"/>
+  <g font-family="'Source Code Pro', ui-monospace, 'Cascadia Mono', Consolas, monospace" font-size="20">
+    <text x="112" y="245" textLength="72" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#131817">Powód </text>
+    <rect x="181" y="226" width="114" height="26" rx="2" fill="#dbebe6"/>
+    <text x="184" y="245" textLength="108" lengthAdjust="spacingAndGlyphs" fill="#116a5b">[OSOBA_1]</text>
+    <text x="292" y="245" textLength="96" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#131817">, PESEL </text>
+    <rect x="385" y="226" width="114" height="26" rx="2" fill="#dbebe6"/>
+    <text x="388" y="245" textLength="108" lengthAdjust="spacingAndGlyphs" fill="#116a5b">[PESEL_1]</text>
+    <text x="496" y="245" textLength="84" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#131817">, zam. </text>
+    <rect x="580" y="228" width="132" height="22" fill="#131817"/>
+    <text x="712" y="245" textLength="84" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#131817">, tel. </text>
+    <rect x="793" y="226" width="138" height="26" rx="2" fill="#dbebe6"/>
+    <text x="796" y="245" textLength="132" lengthAdjust="spacingAndGlyphs" fill="#116a5b">[TELEFON_1]</text>
+  </g>
+</svg>
