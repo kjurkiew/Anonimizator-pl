@@ -76,7 +76,7 @@ jobs:
           tagName: ${{ env.TAG }}
           releaseName: ${{ env.TAG }}
           releaseDraft: false
-          includeUpdaterJson: false
+          uploadUpdaterJson: false
       # Code signing is prepared but off until a certificate exists (SignPath, Azure Trusted Signing or OV).
       # Set the repository variable SIGNING_ENABLED=true and the secrets it needs to turn it on.
       - name: Sign Windows installers
