@@ -260,23 +260,21 @@ Inicjały dotyczą tylko osób; pozostałe typy dostają znaczniki.
 Silnik działa w Web Workerze, w przeglądarce albo w oknie programu. Adapter formatu dzieli dokument na segmenty, zwykle akapity. Silnik szuka w nich danych, łączy trafienia w byty i podmienia je. Adapter wpisuje wynik z powrotem do oryginalnego pliku.
 
 ```mermaid
-flowchart LR
-    A["Plik<br/>DOCX, ODT, PDF, TXT, MD"] --> B["Adapter formatu<br/>extract: segmenty"]
+flowchart TD
+    A["Plik: DOCX, ODT, PDF, TXT, MD"] --> B["Adapter formatu: extract<br/>dokument dzielony na segmenty"]
 
-    subgraph W["Web Worker: bez dostępu do sieci"]
-        direction TB
-        B --> C["Normalizacja<br/>i tokenizacja"]
-        C --> D["Detektory<br/>sumy kontrolne, słowniki,<br/>odmiana, kontekst"]
-        D --> E["Rozstrzyganie nakładań<br/>pewność, długość, priorytet"]
-        E --> F["Decyzje użytkownika<br/>z podglądu"]
-        F --> G["Łączenie w byty<br/>i propagacja Aho-Corasick"]
-        G --> H["Znaczniki i podmiana<br/>OSOBA_1, PESEL_1"]
-        H --> I{"Bramka szczątkowa:<br/>czy coś zostało?"}
+    subgraph W["Web Worker, bez dostępu do sieci"]
+        B --> C["Normalizacja i tokenizacja"]
+        C --> D["Detektory: sumy kontrolne,<br/>słowniki, odmiana, kontekst"]
+        D --> E["Rozstrzyganie nakładań<br/>i decyzje użytkownika z podglądu"]
+        E --> F["Łączenie w byty<br/>i propagacja Aho-Corasick"]
+        F --> G["Znaczniki i podmiana<br/>OSOBA_1, PESEL_1"]
+        G --> H{"Bramka szczątkowa:<br/>czy coś zostało?"}
     end
 
-    I -- "tak" --> J["Pobranie zablokowane<br/>wskazany akapit"]
-    I -- "nie" --> K["Adapter formatu<br/>apply: plik wynikowy"]
-    H -. "pseudonimizacja" .-> L["Mapa .mapa-pii.json"]
+    H -- "tak" --> J["Pobranie zablokowane,<br/>wskazany akapit"]
+    H -- "nie" --> K["Adapter formatu: apply<br/>plik wynikowy .anon"]
+    G -. "pseudonimizacja" .-> L["Mapa .mapa-pii.json"]
 ```
 
 <details>
