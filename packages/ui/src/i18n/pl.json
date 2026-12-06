@@ -34,7 +34,9 @@
     "profile": "Profil",
     "profileStandard": "Standardowy",
     "profileStrict": "Ścisły",
-    "profileStrictHelp": "zamienia dodatkowo daty, każdą nazwę miejscowości i sygnatury",
+    "profileStrictHelp": "zamienia dodatkowo daty, kwoty, każdą nazwę miejscowości i gminy oraz sygnatury",
+    "profileAi": "Do czatu AI",
+    "profileAiHelp": "profil ścisły, kwoty, znaki spraw, sygnatury i nazwa pliku bez danych; pokazuje ostrzeżenie o poufności",
     "marker": "Oznaczenie",
     "markerTag": "[OSOBA_1] (zalecane do AI)",
     "markerInitials": "Inicjały J.K.",
@@ -42,6 +44,8 @@
     "options": "Opcje",
     "caseNumbers": "Zamieniaj sygnatury akt",
     "keepYear": "Zostaw rok w zamienianych datach",
+    "hideAmounts": "Ukrywaj kwoty",
+    "hideParameters": "Ukrywaj parametry instalacji (moc, ilości, objętości)",
     "removeImages": "Usuń obrazy z wyniku",
     "acceptChanges": "Akceptuj śledzone zmiany (Word)",
     "removeComments": "Usuń komentarze (Word)",
@@ -49,12 +53,23 @@
     "pdfTxt": "Tekst (TXT)",
     "pdfDocx": "Dokument Word (DOCX)",
     "pdfRedacted": "PDF z czarnymi paskami",
+    "fileName": "Nazwa pliku wynikowego",
+    "fileNameReplace": "Zamień dane w nazwie",
+    "fileNameNeutral": "Nazwa neutralna (dokument-1.anon.docx)",
     "find": "Znajdź dane",
     "reading": "Czytam plik…",
     "searching": "Szukam danych…",
     "done": "Gotowe: {n} {hits} w {g} {groups}",
-    "hits": { "one": "trafienie", "few": "trafienia", "many": "trafień" },
-    "groups": { "one": "grupie", "few": "grupach", "many": "grupach" }
+    "hits": {
+      "one": "trafienie",
+      "few": "trafienia",
+      "many": "trafień"
+    },
+    "groups": {
+      "one": "grupie",
+      "few": "grupach",
+      "many": "grupach"
+    }
   },
   "step3": {
     "title": "Sprawdź, co znaleźliśmy",
@@ -68,7 +83,11 @@
       "other": "Inne"
     },
     "row": "{name} · {n} {occurrences}",
-    "occurrences": { "one": "wystąpienie", "few": "wystąpienia", "many": "wystąpień" },
+    "occurrences": {
+      "one": "wystąpienie",
+      "few": "wystąpienia",
+      "many": "wystąpień"
+    },
     "hideEverywhere": "Ukryj wszędzie „{text}”",
     "notPersonal": "To nie są dane osobowe",
     "changeType": "Zmień typ",
@@ -92,18 +111,33 @@
     "password": "Hasło do mapy (opcjonalnie)",
     "mapWarning": "Bez mapy nie przywrócisz danych. Nie wysyłaj jej do AI i nie dołączaj do wiadomości z dokumentem.",
     "copied": "Skopiowano {n} {chars}.",
-    "chars": { "one": "znak", "few": "znaki", "many": "znaków" },
+    "chars": {
+      "one": "znak",
+      "few": "znaki",
+      "many": "znaków"
+    },
     "clear": "Wyczyść wszystko",
     "clearConfirm": "Usunąć pliki i wyniki z tej karty? Tej operacji nie da się cofnąć.",
     "saved": "Zapisano: {name}",
-    "gateOk": "Wynik sprawdzony: nie znaleźliśmy w nim pozostałości oryginałów."
+    "gateOk": "Wynik sprawdzony: nie znaleźliśmy w nim pozostałości oryginałów.",
+    "fileName": "Nazwa pliku wyniku: {name}",
+    "preview": "Podgląd wyniku",
+    "previewHelp": "Zaznacz fragment myszą albo klawiaturą i skopiuj tylko go. Fragment też sprawdzamy pod kątem pozostałości.",
+    "copySelection": "Kopiuj zaznaczony fragment",
+    "selectFirst": "Najpierw zaznacz fragment w podglądzie wyniku.",
+    "fragmentLeak": "W zaznaczonym fragmencie zostało „{word}”, które pasuje do ukrytych danych {tag}. Nie skopiowaliśmy go. Ukryj to słowo w kroku „Sprawdź” i zaznacz fragment jeszcze raz.",
+    "copyFailed": "Przeglądarka nie pozwoliła skopiować tekstu. Kliknij w okno strony i spróbuj jeszcze raz."
   },
   "messages": {
     "doc": "Nie obsługujemy formatu .doc. Otwórz plik w Wordzie, zapisz go jako .docx i wgraj ponownie.",
     "tooLarge": "Ten plik ma {size} MB, a w przeglądarce limit wynosi 50 MB. Program na komputer nie ma tego limitu.",
     "scan": "Strony {pages} nie zawierają tekstu i wyglądają na skan. Tych stron nie anonimizujemy.",
     "images": "Dokument zawiera {n} {images}. Nie sprawdzamy, co na nich jest.",
-    "imagesWord": { "one": "obraz", "few": "obrazy", "many": "obrazów" },
+    "imagesWord": {
+      "one": "obraz",
+      "few": "obrazy",
+      "many": "obrazów"
+    },
     "imagesAction": "Usuń obrazy z wyniku",
     "embedded": "Dokument zawiera {n} {objects}, np. wykresy. Nie sprawdzamy ich treści.",
     "objectsWord": {
@@ -119,7 +153,8 @@
     "gate": "W wyniku zostało słowo „{word}” (akapit {p}), które pasuje do ukrytej osoby {tag}. Ukryj je albo oznacz jako inne słowo, a potem pobierz plik.",
     "gateOther": "W wyniku został fragment „{word}” (akapit {p}), który pasuje do ukrytych danych {tag}. Ukryj go albo oznacz jako inne słowo, a potem pobierz plik.",
     "none": "Nie znaleźliśmy danych osobowych. Przejrzyj tekst przed wysłaniem: rzadkie nazwiska mogą zostać nierozpoznane.",
-    "workerError": "Narzędzie przestało działać przy tym pliku. Wyczyść wszystko i spróbuj jeszcze raz; jeśli błąd wraca, zgłoś go na GitHubie bez prawdziwych danych."
+    "workerError": "Narzędzie przestało działać przy tym pliku. Wyczyść wszystko i spróbuj jeszcze raz; jeśli błąd wraca, zgłoś go na GitHubie bez prawdziwych danych.",
+    "gateName": "W nazwie pliku zostało „{word}”, które pasuje do ukrytych danych {tag}. Wybierz nazwę neutralną albo ukryj to słowo."
   },
   "types": {
     "PERSON": "Osoba",
@@ -150,7 +185,15 @@
     "FOREIGN_ID": "Numer zagraniczny",
     "SECRET": "Hasło lub klucz",
     "HEALTH": "Dane o zdrowiu",
-    "SENSITIVE": "Dane szczególne"
+    "SENSITIVE": "Dane szczególne",
+    "PARCEL": "Działka ewidencyjna",
+    "PRECINCT": "Obręb lub arkusz mapy",
+    "AMOUNT": "Kwota",
+    "REFERENCE": "Znak sprawy lub numer pisma",
+    "COORDINATES": "Współrzędne",
+    "PARAMETER": "Parametr instalacji",
+    "FARMER_ID": "Numer producenta rolnego",
+    "TERM": "Nazwa z listy"
   },
   "restore": {
     "title": "Przywróć dane · Anonimizator",
@@ -162,9 +205,17 @@
     "password": "Hasło do mapy",
     "submit": "Przywróć",
     "result": "Przywrócono {n} {markers}.",
-    "markers": { "one": "znacznik", "few": "znaczniki", "many": "znaczników" },
+    "markers": {
+      "one": "znacznik",
+      "few": "znaczniki",
+      "many": "znaczników"
+    },
     "unknown": "{k} {markers} nie ma w mapie: {list}. Mógł go wymyślić model.",
-    "unknownMarkers": { "one": "znacznika", "few": "znaczników", "many": "znaczników" },
+    "unknownMarkers": {
+      "one": "znacznika",
+      "few": "znaczników",
+      "many": "znaczników"
+    },
     "wrongPassword": "Hasło nie pasuje do tej mapy.",
     "invalidMap": "To nie jest plik mapy z Anonimizatora. Wybierz plik z końcówką .mapa-pii.json.",
     "needMap": "Dodaj plik mapy.",
@@ -175,7 +226,11 @@
   "desktop": {
     "saveNext": "Zapisz wyniki obok oryginałów",
     "savedAll": "Zapisano {n} {files} obok oryginałów.",
-    "filesWord": { "one": "plik", "few": "pliki", "many": "plików" },
+    "filesWord": {
+      "one": "plik",
+      "few": "pliki",
+      "many": "plików"
+    },
     "checkUpdates": "Sprawdź nową wersję"
   },
   "theme": {
@@ -183,5 +238,32 @@
     "light": "jasny",
     "dark": "ciemny",
     "system": "systemowy"
+  },
+  "list": {
+    "title": "Lista własna",
+    "help": "Frazy, które ukrywamy albo pomijamy w każdym dokumencie, np. nazwy klientów, projektów i dostawców. Lista działa w tej karcie, dopóki jej nie zapiszesz do pliku.",
+    "count": "Na liście: {h} do ukrycia, {i} do pominięcia.",
+    "load": "Wczytaj listę",
+    "save": "Zapisz listę",
+    "password": "Hasło do listy (opcjonalnie)",
+    "passwordNeeded": "Lista jest zaszyfrowana. Wpisz hasło i kliknij „Otwórz listę”.",
+    "open": "Otwórz listę",
+    "loaded": "Wczytano listę: {h} do ukrycia, {i} do pominięcia.",
+    "wrongPassword": "Hasło nie pasuje do tej listy.",
+    "invalid": "To nie jest plik listy z Anonimizatora. Wybierz plik z końcówką .lista.json.",
+    "saveHelp": "Do pliku trafiają też decyzje „Ukryj wszędzie” i „To nie są dane osobowe” z tej sesji. Z hasłem plik jest zaszyfrowany."
+  },
+  "confidential": {
+    "text": "Dokument zawiera oznaczenia poufności. Anonimizacja nie zwalnia z umowy o poufności. Przed wklejeniem do AI sprawdź, czy wolno to zrobić.",
+    "count": "Znaleźliśmy {n} {marks}:",
+    "marks": {
+      "one": "oznaczenie",
+      "few": "oznaczenia",
+      "many": "oznaczeń"
+    },
+    "place": "{doc}, akapit {p}: „{text}”",
+    "placeName": "{doc}, nazwa pliku: „{text}”",
+    "more": "i {n} w innych miejscach",
+    "reminder": "Dokument ma oznaczenia poufności. Sprawdź, czy wolno go wkleić do AI."
   }
 }

@@ -145,3 +145,93 @@ export const detectCities: Detector = ({ text, tokens, lexicon, profile }) => {
   }
   return out;
 };
+
+// "gmina Nowa Wieś", "Urząd Gminy Kamionka", "Wójt Gminy …", "sołectwo Zalesie", "powiat płoński".
+const MUNICIPALITY =
+  /(?<![\p{L}])(?:gmin(?:a|y|ie|ę|ą|ach)|sołectw(?:o|a|ie|em))(?:\s+(?:wiejsk|miejsk|miejsko-wiejsk)\p{L}*)?\s*:?\s+/giu;
+const COUNTY = /(?<![\p{L}])powi(?:at|atu|atowi|atem|ecie|aty|atów)\s*:?\s+/giu;
+const COUNTY_ADJ = /^(\p{Ll}+?)(sk|ck|dzk)(?:i|iego|iemu|im)(?![\p{L}])/u;
+const NAME_WORD_RE = /(\p{Lu}[\p{L}-]*)(?=[\s,.;:)]|$)\s*/uy;
+// Capitalised words that follow "gminy" but are not its name.
+const NOT_NAME =
+  /^(?:Wydział\p{L}*|Urz[ąę]d\p{L}*|Rad\p{L}*|Wójt\p{L}*|Burmistrz\p{L}*|Zarząd\p{L}*|Referat\p{L}*|Skarb\p{L}*|Powiat\p{L}*|Województw\p{L}*|Obręb\p{L}*|Gmin\p{L}*|Sołectw\p{L}*|Miasta|Miasto|Spółk\p{L}*|Strony|Wnioskodawc\p{L}*|Inwestor\p{L}*|Dzierżawc\p{L}*|Wydzierżawiając\p{L}*|Zamawiając\p{L}*|Wykonawc\p{L}*)$/u;
+
+function capitalise(f: string): string {
+  return f.replace(
+    /(^|[\s-])(\p{L})/gu,
+    (_, p: string, c: string) => p + c.toLocaleUpperCase('pl'),
+  );
+}
+
+/**
+ * Names of municipalities, village districts and counties after "gmina", "Urząd Gminy",
+ * "sołectwo" and "powiat". Only in the strict profile: the location of a project identifies it,
+ * so the institution exception of {@link detectCities} does not apply here.
+ */
+export const detectMunicipalities: Detector = ({ text, lexicon, profile }) => {
+  if (profile !== 'strict') return [];
+  const out: RawSpan[] = [];
+  for (const m of matches(MUNICIPALITY, text)) {
+    const from = m.index + m[0].length;
+    const words: Array<{ start: number; end: number }> = [];
+    let pos = from;
+    while (words.length < 3) {
+      NAME_WORD_RE.lastIndex = pos;
+      const w = NAME_WORD_RE.exec(text);
+      if (!w || NOT_NAME.test(w[1]!)) break;
+      words.push({ start: pos, end: pos + w[1]!.length });
+      pos += w[0].length;
+    }
+    // "Miasta i Gminy Kamionka" names the town after "Gminy" again; take the longest known prefix.
+    for (let n = words.length; n >= 1; n--) {
+      const name = text.slice(from, words[n - 1]!.end);
+      const base = lexicon.cityForms.get(name.toLocaleLowerCase('pl'));
+      if (base || n === 1) {
+        const end = base ? words[n - 1]!.end : words[words.length - 1]!.end;
+        const raw = text.slice(from, end);
+        out.push({
+          start: from,
+          end,
+          type: 'CITY',
+          confidence: 0.88,
+          source: 'municipality',
+          key: 'CITY:' + (base ?? raw).toLocaleLowerCase('pl'),
+          forms: base ? lexicon.formsOfCity(base).map(capitalise) : [],
+        });
+        break;
+      }
+    }
+  }
+  for (const m of matches(COUNTY, text)) {
+    const from = m.index + m[0].length;
+    const adj = COUNTY_ADJ.exec(text.slice(from));
+    if (adj) {
+      const stem = adj[1]! + adj[2]!;
+      out.push({
+        start: from,
+        end: from + adj[0].length,
+        type: 'CITY',
+        confidence: 0.88,
+        source: 'county',
+        key: 'CITY:powiat ' + stem + 'i',
+        forms: ['i', 'iego', 'iemu', 'im'].map((e) => stem + e),
+      });
+      continue;
+    }
+    NAME_WORD_RE.lastIndex = from;
+    const w = NAME_WORD_RE.exec(text);
+    if (w && !NOT_NAME.test(w[1]!)) {
+      const base = lexicon.cityForms.get(w[1]!.toLocaleLowerCase('pl'));
+      out.push({
+        start: from,
+        end: from + w[1]!.length,
+        type: 'CITY',
+        confidence: 0.88,
+        source: 'county',
+        key: 'CITY:' + (base ?? w[1]!).toLocaleLowerCase('pl'),
+        forms: base ? lexicon.formsOfCity(base).map(capitalise) : [],
+      });
+    }
+  }
+  return out;
+};

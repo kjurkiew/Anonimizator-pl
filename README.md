@@ -52,13 +52,16 @@ Pozwana: [FIRMA_1] z siedzibą we [MIEJSCOWOSC_1], NIP [NIP_1], rachunek [KONTO_
 ## Funkcje
 
 - Przetwarza pliki DOCX, ODT, PDF, TXT i MD. W DOCX i ODT zamienia tekst w miejscu, więc style, tabele i pogrubienia zostają. Czyści też nagłówki, stopki, przypisy, komentarze i metadane autora.
-- Rozpoznaje 29 typów danych. PESEL, NIP, REGON, IBAN, dowód osobisty, kartę płatniczą i VIN sprawdza sumą kontrolną.
+- Rozpoznaje 37 typów danych. PESEL, NIP, REGON, IBAN, dowód osobisty, kartę płatniczą i VIN sprawdza sumą kontrolną. W dokumentach inwestycji budowlanych i energetycznych znajduje też numery działek, obręby, gminy, kwoty, znaki spraw, numery umów i wniosków, współrzędne i moc instalacji.
 - Odmienia nazwiska: „Kowalski”, „Kowalskiego” i „Kowalskiemu” to jedna osoba i jeden znacznik w całej paczce plików.
 - Nie używa sieci. Strona po załadowaniu ma zakaz połączeń (`connect-src 'none'`), a program Tauri nie ma uprawnień `http` ani `shell`.
 - Nie używa modeli językowych. Reguły, sumy kontrolne i słowniki dają ten sam wynik dla tego samego pliku.
 - Przed pobraniem pokazuje cały tekst z podświetlonymi trafieniami. Trafienie odznaczysz kliknięciem, a pominięty fragment dodasz, zaznaczając go myszą.
 - Po podmianie przeszukuje wynik jeszcze raz. Jeśli zostało cokolwiek z oryginału, blokuje pobranie i kopiowanie, i wskazuje akapit.
 - W trybie pseudonimizacji zapisuje mapę `.mapa-pii.json`, opcjonalnie zaszyfrowaną hasłem (AES-256-GCM). Dzięki niej przywrócisz dane w odpowiedzi od AI.
+- Ustawienie „Do czatu AI” włącza jednym wyborem profil ścisły, kwoty, sygnatury i nazwę pliku bez danych. Ostrzega, gdy dokument ma oznaczenia poufności („tajemnica przedsiębiorstwa”, „NDA”), bo anonimizacja nie zwalnia z umowy o poufności.
+- Lista własna zapamiętuje frazy do ukrycia i do pominięcia (nazwy klientów, projektów, kryptonimy) w pliku JSON, opcjonalnie zaszyfrowanym hasłem.
+- Dane w nazwie pliku też zamienia: `Umowa_dzierzawy_Kowalski.docx` → `Umowa_dzierzawy_OSOBA_1.anon.docx`.
 
 > [!WARNING]
 > Żaden automat nie znajdzie wszystkich danych. Rzadkie nazwisko bez imienia, pseudonim albo opis w rodzaju „sąsiad z trzeciego piętra” mogą przejść niezauważone, więc wynik zawsze przejrzyj. Narzędzie nie odczytuje tekstu ze skanów i zdjęć: strony PDF bez warstwy tekstowej zostaną pominięte z ostrzeżeniem.
@@ -99,6 +102,16 @@ Przykłady poniżej to prawdziwe wyniki silnika dla zmyślonych danych. Słowo p
 | Hasło lub klucz | `hasło: Lato2024!` | `hasło: [SEKRET_1]` |
 | Dane o zdrowiu | `Rozpoznanie: astma oskrzelowa.` | `Rozpoznanie: [ZDROWIE_1].` |
 | Dane szczególne | `członek związku zawodowego NSZZ „Solidarność”` | `członek [DANE_SZCZEGOLNE_1]` |
+| Działka ewidencyjna | `dz. nr 123/4 i 123/5` | `dz. nr [DZIALKA_1] i [DZIALKA_2]` |
+| Działka (identyfikator TERYT) | `identyfikator 141201_1.0001.123/4` | `identyfikator [DZIALKA_1]` |
+| Obręb, arkusz mapy | `obręb 0012, ark. mapy 3` | `obręb [OBREB_1], ark. mapy [OBREB_2]` |
+| Gmina, powiat, sołectwo (profil ścisły) | `Urząd Gminy Kobylnica` | `Urząd Gminy [MIEJSCOWOSC_1]` |
+| Kwota (profil ścisły albo „Ukrywaj kwoty”) | `150 000,00 zł (słownie: sto pięćdziesiąt tysięcy złotych 00/100)` | `[KWOTA_1] (słownie: [KWOTA_1])` |
+| Znak sprawy, numer decyzji, umowy, wniosku | `znak: RI.6733.5.2025`, `umowa nr 12/2025/BG` | `znak: [ZNAK_1]`, `umowa nr [ZNAK_1]` |
+| Współrzędne | `współrzędne 52.229676, 21.012229` | `współrzędne [WSPOLRZEDNE_1]` |
+| Numer producenta rolnego (ARiMR) | `nr producenta 061234567` | `nr producenta [PRODUCENT_1]` |
+| Parametr instalacji (po włączeniu) | `moc 0,499 MWe` | `moc [PARAMETR_1]` |
+| Nazwa z listy własnej | `Projekt Zefir wchodzi w etap budowy.` | `[NAZWA_1] wchodzi w etap budowy.` |
 
 <details>
 <summary>Jak rozpoznajemy każdy typ i z jaką pewnością</summary>
@@ -109,7 +122,11 @@ Pełna tabela metod jest w [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#detektory
 - NIP, REGON, KRS, IBAN: suma kontrolna; numer z błędną sumą tylko z etykietą obok, także w sąsiedniej komórce tabeli.
 - Karta płatnicza: algorytm Luhna; bez Luhna tylko układ 4-4-4-4 z CVV albo datą ważności zaraz za numerem.
 - Osoba: słowniki imion i nazwisk z publicznych danych rejestru PESEL, reguły odmiany, inicjały, słowa obok („powód”, „świadek”, „pan”). Nazwiska będące zwykłymi słowami (Wilk, Zając, Sobota) liczą się tylko z imieniem albo inicjałem.
-- Miejscowość: w profilu standardowym tylko po „w”, „z”, „ur.”, „zam.”, „z siedzibą w”, i nie w nazwach instytucji („Sąd Rejonowy w …”); w profilu ścisłym każda nazwa ze słownika.
+- Miejscowość: w profilu standardowym tylko po „w”, „z”, „ur.”, „zam.”, „z siedzibą w”, i nie w nazwach instytucji („Sąd Rejonowy w …”); w profilu ścisłym każda nazwa ze słownika oraz nazwa po „gmina”, „Urząd Gminy”, „sołectwo”, „powiat”.
+- Działka: numer po „dz.”, „dz. nr”, „działka nr”, „nr ewid.”; listy („12/3, 12/4 i 15”) i zakresy („123/1–123/5”) dają osobne trafienia. Identyfikator TERYT także bez wyzwalacza. Ułamki bez wyzwalacza („art. 12/3”, „udział 1/2”) zostają.
+- Kwota: tylko z walutą („zł”, „PLN”, „EUR”, „euro”), więc procenty zostają. Ta sama wartość w różnym zapisie („150 tys. zł”, „150 000,00 zł”) i kwota słownie dostają ten sam znacznik.
+- Znak sprawy: wzorzec JRWA („RI.6733.5.2025”) bez etykiety z pewnością 0,85; inne numery tylko po etykiecie („znak:”, „decyzja nr”, „umowa nr”, „nr wniosku”). Sygnatury sądowe zostają sygnaturami.
+- Współrzędne: bez etykiety tylko para liczb w granicach Polski z co najmniej czterema miejscami po przecinku.
 
 Trafienia z pewnością poniżej 0,5 widać w podglądzie jako odznaczone. Włączysz je jednym kliknięciem.
 
@@ -138,7 +155,26 @@ Otwórz <http://localhost:4173/app/>. Gdy zobaczysz „Gotowe. Wszystko działa 
 
 1. Wgraj jeden albo kilka plików. Znaczniki są wspólne dla całej paczki: ta sama osoba w dwóch plikach dostaje ten sam `[OSOBA_1]`.
 2. Kliknij „Znajdź dane” i przejrzyj podgląd. Kliknięte trafienie można odznaczyć we wszystkich wystąpieniach, oznaczyć jako „To nie są dane osobowe” albo zmienić mu typ.
-3. Pobierz wynik. Dostajesz plik w tym samym formacie z dopiskiem `.anon`, np. `umowa.anon.docx`.
+3. Pobierz wynik. Dostajesz plik w tym samym formacie z dopiskiem `.anon`, np. `umowa.anon.docx`. Dane znalezione w nazwie pliku też są zamienione.
+4. Chcesz wkleić do czatu tylko część? Zaznacz ją w „Podglądzie wyniku” i kliknij „Kopiuj zaznaczony fragment”. Fragment też przechodzi przez bramkę.
+
+### Dokument inwestycji do czatu AI
+
+Wybierz profil „Do czatu AI”. Przykład dla zmyślonej umowy w pliku `Dzierzawa_Kowalski.docx`:
+
+```text
+Wejście:
+Umowa dzierżawy nr UD/3/2025. Wydzierżawiający Jan Kowalski oddaje dz. nr 123/4 w obrębie Nowej Wsi,
+gmina Kobylnica, za 12 500,00 zł rocznie; kara umowna 10%. Znak sprawy RI.6733.5.2025.
+
+Wynik (plik Dzierzawa_OSOBA_1.anon.docx):
+Umowa dzierżawy nr [ZNAK_1]. Wydzierżawiający [OSOBA_1] oddaje dz. nr [DZIALKA_1] w obrębie [OBREB_1],
+gmina [MIEJSCOWOSC_1], za [KWOTA_1] rocznie; kara umowna 10%. Znak sprawy [ZNAK_2].
+```
+
+Procent kary zostaje, żeby AI mogło ocenić zapis. Jeśli dokument ma oznaczenie „poufne”, „tajemnica przedsiębiorstwa” albo „NDA”, nad podglądem pojawi się ostrzeżenie z miejscami trafień. Nie blokuje pobrania: decyzję, czy dokument wolno wkleić do AI, podejmuje człowiek.
+
+Nazwy klientów, projektów i kryptonimy, których reguły nie znają, ukryj raz („Ukryj wszędzie”) i zapisz listę własną przyciskiem „Zapisz listę”. Przy następnym dokumencie wczytaj ją przed „Znajdź dane”.
 
 ### Pseudonimizacja i przywracanie odpowiedzi
 
@@ -216,10 +252,14 @@ Ustawienia wybierasz na ekranie przed kliknięciem „Znajdź dane”. Domyślne
 | Ustawienie | Wartości | Co zmienia |
 |---|---|---|
 | Tryb | **Anonimizacja**, Pseudonimizacja | pseudonimizacja tworzy też plik mapy |
-| Profil | **Standardowy**, Ścisły | ścisły zamienia dodatkowo daty, każdą nazwę miejscowości i sygnatury akt |
+| Profil | **Standardowy**, Ścisły, Do czatu AI | ścisły zamienia dodatkowo daty, kwoty, każdą nazwę miejscowości i gminy oraz sygnatury akt; „Do czatu AI” to profil ścisły z kwotami, sygnaturami, nazwą pliku bez danych i ostrzeżeniem o poufności ([ADR 0007](docs/adr/0007-ai-chat-preset.md)) |
 | Oznaczenie | **`[OSOBA_1]`**, inicjały `J.K.`, czarny pasek `█████` | czym zastępujemy dane; znaczniki działają najlepiej z AI |
 | Zamieniaj sygnatury akt | **wyłączone** | w profilu standardowym sygnatury zostają |
 | Zostaw rok w datach | **wyłączone** | w profilu ścisłym zamienia datę na znacznik z rokiem, np. `[DATA_1 2024]` |
+| Ukrywaj kwoty | **wyłączone** w standardowym, **włączone** w ścisłym i „Do czatu AI” | kwoty z walutą i kwoty słownie; procenty zostają |
+| Ukrywaj parametry instalacji | **wyłączone** we wszystkich profilach | moc (`MWe`, `kWp`), energia (`MWh/rok`), przepływ (`Nm3/h`), ilości (`t/rok`), objętości (`m3`) |
+| Nazwa pliku wynikowego | **Zamień dane w nazwie**, Nazwa neutralna | neutralna daje `dokument-1.anon.docx` |
+| Lista własna | pusta | plik `.lista.json` z frazami do ukrycia (z typem) i do pominięcia; opcjonalnie szyfrowany hasłem ([ADR 0008](docs/adr/0008-custom-list-file.md)) |
 | Usuń obrazy z wyniku | **wyłączone** | usuwa obrazy z DOCX i ODT |
 | Akceptuj śledzone zmiany, usuń komentarze (Word) | **włączone** | śledzone zmiany i komentarze też zawierają dane i autorów |
 | Wynik z PDF | **TXT**, DOCX, PDF z czarnymi paskami | PDF z paskami ma strony jako obrazy, więc spod paska nie da się skopiować tekstu |
@@ -284,13 +324,13 @@ flowchart TD
 2. Tokenizacja (`tokenize.ts`): skróty takie jak `ul.`, `sygn.`, `adw.` nie kończą zdania.
 3. Detektory (`detectors/`): każdy zwraca fragment, typ i pewność 0–1.
 4. Nakładania (`resolve.ts`): wygrywa wyższa pewność, potem dłuższy fragment, potem priorytet typu.
-5. Decyzje użytkownika: „Ukryj wszędzie”, „To nie są dane osobowe”, przełącznik bytu, zmiana typu.
+5. Decyzje użytkownika: lista własna z pliku, potem „Ukryj wszędzie” (z odmianą osób i miejscowości), „To nie są dane osobowe”, przełącznik bytu, zmiana typu.
 6. Łączenie w byty: osoby po lemacie nazwiska i imienia, numery bez spacji i myślników.
 7. Propagacja: automat Aho-Corasick ze wszystkimi formami bytów, także z wygenerowaną odmianą nazwisk, przeszukuje wszystkie dokumenty w paczce.
 8. Znaczniki: numeracja per typ w kolejności pierwszego wystąpienia.
 9. Podmiana w oryginalnym tekście segmentu.
-10. Bramka szczątkowa: wynik przeszukujemy pod kątem wszystkich form, odmian i wersji „same cyfry”.
-11. Raport i, przy pseudonimizacji, mapa.
+10. Bramka szczątkowa: wynik przeszukujemy pod kątem wszystkich form, odmian i wersji „same cyfry”. Nazwa pliku przechodzi przez detekcję, propagację i bramkę jak jeszcze jeden akapit.
+11. Raport z liczbą oznaczeń poufności i, przy pseudonimizacji, mapa.
 
 Szczegóły, w tym reguły odmiany i decyzje projektowe, są w [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) i [docs/adr/](docs/adr/).
 
@@ -306,7 +346,7 @@ pnpm lint          # ESLint i Prettier
 pnpm lint:copy     # zakazane słowa w tekstach strony i programu
 pnpm typecheck
 pnpm test          # Vitest: testy jednostkowe i korpus
-pnpm corpus        # metryki wykrywania; progi w test/corpus/src/evaluate.ts
+pnpm corpus        # metryki wykrywania (dwa przebiegi); progi w test/corpus/src/evaluate.ts
 pnpm build         # strona w apps/web/dist
 pnpm e2e           # Playwright i axe-core
 ```

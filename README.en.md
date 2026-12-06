@@ -5,10 +5,15 @@ Anonimizator removes personal data from Polish DOCX, PDF, ODT and TXT documents 
 ## What it does
 
 - Finds first names and surnames with Polish inflection ("Kowalski", "Kowalskiego" and "Kowalskiemu" are one person), PESEL, NIP, REGON, KRS, bank account, ID card, driving licence and payment card numbers, addresses (English ones too), companies, phone numbers (foreign ones too), e-mail, IP and MAC addresses, vehicle plates, VINs, land registry numbers, court case numbers, passwords and API keys, health data (diagnosis, ICD-10, sick notes, doctor licence numbers) and political party or trade union membership.
+- In construction and energy project documents it also finds land parcel numbers, cadastral precincts, municipality names, amounts (also spelled out in words), case references, contract and application numbers, coordinates, farmer numbers and, when switched on, installation parameters such as `0,499 MWe`.
 - Validates numbers with their checksums and matches names against dictionaries and inflection rules.
 - Replaces data with markers such as `[OSOBA_1]`, initials or a black bar. Pseudonymisation also produces a map file so you can restore the data in the AI reply.
 - Shows the whole text with every hit highlighted before download; a missed fragment is added with one selection.
 - Searches the result again after replacement and blocks the download if any original survived.
+- The "Do czatu AI" (AI chat) setting turns on the strict profile, amounts, case numbers and a file name without data in one click. It warns when a document carries confidentiality markings ("tajemnica przedsiębiorstwa", "NDA"), because anonymisation does not release you from a confidentiality agreement.
+- A custom list keeps phrases to hide or to skip (client names, project code names) in a JSON file, optionally encrypted with a password.
+- Data in the file name is replaced too: `Umowa_dzierzawy_Kowalski.docx` becomes `Umowa_dzierzawy_OSOBA_1.anon.docx`.
+- A selected fragment of the result can be copied on its own; the same check runs on the fragment.
 
 No automatic tool finds everything. A rare surname without a first name, or a description such as "the neighbour from the third floor", can slip through, so always review the result.
 

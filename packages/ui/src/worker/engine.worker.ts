@@ -93,6 +93,11 @@ async function handle(req: Request): Promise<{ data: unknown; transfer?: Transfe
       if (!last?.result.map) throw new Error('no-map');
       return { data: { json: await serializeMap(last.result.map, req.password) } };
     }
+    case 'check': {
+      // The gate of the last run, over a fragment the user is about to copy.
+      if (!engine) throw new Error('no-result');
+      return { data: { leaks: engine.checkFragment(req.text) } };
+    }
     case 'source': {
       if (!last) throw new Error('no-result');
       const idx = last.ids.indexOf(req.id);

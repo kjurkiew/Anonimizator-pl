@@ -2,7 +2,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { decryptMap, encryptMap, readMap, serializeMap, WrongPasswordError } from '../src/map';
 import type { Engine } from '../src/pipeline';
 import { restore } from '../src/restore';
-import type { DocumentModel } from '../src/types';
+import { AI_CHAT_PRESET, type DocumentModel } from '../src/types';
 import { engine } from './helpers';
 
 let e: Engine;
@@ -134,6 +134,19 @@ describe('pipeline', () => {
     const t0 = performance.now();
     e.run([doc('big', ...paras)]);
     expect(performance.now() - t0).toBeLessThan(3000);
+  });
+
+  it('processes 100 pages of project documents with the AI chat preset in under 3 seconds', () => {
+    const para =
+      'Wydzierżawiający Jan Kowalski oddaje dz. nr 123/4, 123/5 i 130 w obrębie Nowa Wieś, gmina Kamionka, ' +
+      'za czynsz 12 500,00 zł (słownie: dwanaście tysięcy pięćset złotych 00/100), znak RI.6733.5.2025, ' +
+      'umowa nr 12/2025/BG, współrzędne 52.229676, 21.012229, moc 0,499 MWe, kara 10% wartości. ';
+    const paras = Array.from({ length: 1500 }, () => para);
+    expect(paras.join('').length).toBeGreaterThan(300_000);
+    const t0 = performance.now();
+    const r = e.run([doc('big', ...paras)], AI_CHAT_PRESET);
+    expect(performance.now() - t0).toBeLessThan(3000);
+    expect(r.documents[0]!.segments[0]!.output).toContain('[DZIALKA_1]');
   });
 });
 

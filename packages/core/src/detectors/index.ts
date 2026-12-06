@@ -1,5 +1,7 @@
-import { detectAddresses, detectCities } from './address';
+import { detectAmounts } from './amount';
+import { detectAddresses, detectCities, detectMunicipalities } from './address';
 import { detectCompanies } from './company';
+import { detectCoordinates } from './coordinates';
 import { detectEmail, detectIp, detectMac, detectPhone, detectUrl } from './contact';
 import type { Detector } from './context';
 import { detectCaseNumbers, detectDates } from './dates';
@@ -20,7 +22,10 @@ import {
   detectRegon,
   detectVin,
 } from './identifiers';
+import { detectParcels, detectPrecincts } from './land';
+import { detectFarmerIds, detectParameters } from './parameters';
 import { detectPersons } from './person';
+import { detectReferences } from './reference';
 import { detectHealth, detectSecrets, detectSpecialCategories } from './sensitive';
 
 export type { Detector, DetectContext, RawSpan } from './context';
@@ -57,4 +62,12 @@ export const DETECTORS: Record<string, Detector> = {
   secrets: detectSecrets,
   health: detectHealth,
   special: detectSpecialCategories,
+  parcels: detectParcels,
+  precincts: detectPrecincts,
+  amounts: detectAmounts,
+  references: detectReferences,
+  coordinates: detectCoordinates,
+  municipalities: detectMunicipalities,
+  parameters: detectParameters,
+  farmerIds: detectFarmerIds,
 };

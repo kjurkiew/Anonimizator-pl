@@ -31,6 +31,14 @@ export const TYPE_PRIORITY: Record<EntityType, number> = {
   MAC: 65,
   HEALTH: 74,
   SENSITIVE: 73,
+  PARCEL: 83,
+  PRECINCT: 82,
+  AMOUNT: 76,
+  REFERENCE: 74,
+  COORDINATES: 81,
+  PARAMETER: 45,
+  FARMER_ID: 87,
+  TERM: 99,
 };
 
 export interface Resolvable {

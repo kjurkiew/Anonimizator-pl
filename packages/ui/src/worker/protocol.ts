@@ -3,6 +3,7 @@ import type {
   Decision,
   DocumentModel,
   DocumentResult,
+  Leak,
   Options,
 } from '@anonimizator/core';
 import type { Format, Limits, OfficeOptions, OutputKind } from '@anonimizator/formats';
@@ -24,7 +25,8 @@ export type Request =
   | { type: 'write'; id: string; output: OutputKind }
   | { type: 'zip'; outputs: Record<string, OutputKind>; password?: string }
   | { type: 'map'; password?: string }
-  | { type: 'source'; id: string };
+  | { type: 'source'; id: string }
+  | { type: 'check'; text: string };
 
 export interface WrittenFileMsg {
   name: string;
@@ -42,6 +44,7 @@ export interface ResponseMap {
   zip: WrittenFileMsg;
   map: { json: string };
   source: { bytes: ArrayBuffer; result: DocumentResult; format: Format };
+  check: { leaks: Leak[] };
 }
 
 export type Envelope = { id: number; request: Request };
