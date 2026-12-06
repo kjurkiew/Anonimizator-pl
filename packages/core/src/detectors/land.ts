@@ -146,7 +146,8 @@ export const detectPrecincts: Detector = (ctx: DetectContext) => {
       type: 'PRECINCT',
       confidence: known.base ? 0.93 : 0.88,
       source: 'precinct-name',
-      key: 'PRECINCT:' + (known.base ?? name).toLocaleLowerCase('pl'),
+      // Same key as the village of that name, so "obręb Nowa Wieś" and "w Nowej Wsi" share a tag.
+      key: 'CITY:' + (known.base ?? name).toLocaleLowerCase('pl'),
       forms: known.forms,
     });
   }

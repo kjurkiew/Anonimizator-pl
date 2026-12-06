@@ -1,5 +1,5 @@
 import { detectAmounts } from './amount';
-import { detectAddresses, detectCities } from './address';
+import { detectAddresses, detectCities, detectMunicipalities } from './address';
 import { detectCompanies } from './company';
 import { detectCoordinates } from './coordinates';
 import { detectEmail, detectIp, detectMac, detectPhone, detectUrl } from './contact';
@@ -66,4 +66,5 @@ export const DETECTORS: Record<string, Detector> = {
   amounts: detectAmounts,
   references: detectReferences,
   coordinates: detectCoordinates,
+  municipalities: detectMunicipalities,
 };
