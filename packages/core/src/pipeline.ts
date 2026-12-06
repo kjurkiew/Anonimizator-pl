@@ -145,23 +145,17 @@ export class Engine {
       });
     });
 
-    // 2. "Hide everywhere" decisions add spans.
+    // 2. "Hide everywhere" decisions add spans, with inflected forms of persons and cities.
     for (const d of decisions) {
       if (d.kind !== 'hide' || !d.text.trim()) continue;
-      spans.push(...this.findAll(docs, [d.text.trim()], d.type, 0.99, 'user'));
+      const { forms, key } = this.userForms(d.text.trim(), d.type);
+      spans.push(...this.findAll(docs, forms, d.type, 0.99, 'user').map((s) => ({ ...s, key })));
     }
 
     spans = spans.filter((s) => !ignored.has(lc(s.text.trim())));
 
     // 3. Entity keys.
     this.assignKeys(spans);
-    for (const d of decisions) {
-      if (d.kind === 'hide' && d.type === 'PERSON') {
-        const key = 'PERSON:user:' + lc(d.text.trim());
-        for (const s of spans)
-          if (s.source === 'user' && lc(s.text) === lc(d.text.trim())) s.key = key;
-      }
-    }
 
     // 4. Propagation of all forms across the batch.
     spans = this.propagate(docs, spans, ignored);
@@ -227,6 +221,39 @@ export class Engine {
     const result: BatchResult = { documents, entities, report };
     if (options.mode === 'pseudonymize') result.map = buildMap(entities);
     return result;
+  }
+
+  /** Forms to look for when the user hides a phrase, and the key of the resulting entity. */
+  private userForms(text: string, type: EntityType): { forms: string[]; key: string } {
+    const forms = new Set([text]);
+    if (type === 'PERSON') {
+      const words = text.split(/\s+/);
+      const surname = words[words.length - 1]!;
+      const first = words.length > 1 ? words[0]! : undefined;
+      const gender: Gender = /a$/i.test(first ?? surname) ? 'f' : 'm';
+      const surnames = this.surnameForms(surname, gender);
+      for (const f of surnames) forms.add(f);
+      if (first && words.length === 2) {
+        const firsts = generateForms(first, { gender, surname: false });
+        // Same case for both parts: "Zbigniewa Kwiatkowskiego", "Zbigniewowi Kwiatkowskiemu".
+        for (const a of firsts) for (const b of surnames) forms.add(`${a} ${b}`);
+      }
+      return { forms: [...forms], key: 'PERSON:user:' + lc(text) };
+    }
+    if (type === 'CITY') {
+      const base = this.lexicon.cityForms.get(lc(text));
+      if (base) {
+        for (const f of this.lexicon.formsOfCity(base))
+          forms.add(
+            f.replace(
+              /(^|[\s-])(\p{L})/gu,
+              (_, p: string, c: string) => p + c.toLocaleUpperCase('pl'),
+            ),
+          );
+        return { forms: [...forms], key: 'CITY:' + lc(base) };
+      }
+    }
+    return { forms: [...forms], key: `${type}:${lc(text.replace(/\s+/g, ' '))}` };
   }
 
   /** Whole-word, case-insensitive occurrences of literal strings in all documents. */

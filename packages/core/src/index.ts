@@ -9,6 +9,7 @@ export { resolveOverlaps } from './resolve';
 export { Engine, applyReplacements, stem } from './pipeline';
 export { findConfidential, scanDocument } from './confidential';
 export * from './map';
+export * from './custom-list';
 export { restore, type RestoreResult } from './restore';
 export { DETECTORS, PERSON_TRIGGERS } from './detectors';
 export { createEngine } from './create';
