@@ -71,9 +71,10 @@ Stopka: Anonimizator · wersja {version} ({commit}) · licencja Apache 2.0 · ko
 Tytuł karty: Anonimizuj dokument · Anonimizator
 Stan: „Ładuję narzędzie…” → „Gotowe. Wszystko działa na tym urządzeniu, możesz odłączyć internet.”
 Krok 1: Upuść pliki tutaj | albo wybierz je z dysku (na telefonie i tablecie sam przycisk: Wybierz pliki) | DOCX, ODT, PDF, TXT, MD, do 50 MB na plik
-Krok 2: Tryb: Anonimizacja (dane zamieniamy na znaczniki, nie da się ich przywrócić) | Pseudonimizacja (dostajesz też plik mapy, żeby przywrócić dane w odpowiedzi od AI). Profil: Standardowy | Ścisły (zamienia dodatkowo daty, każdą nazwę miejscowości i sygnatury). Oznaczenie: [OSOBA_1] (zalecane do AI) | Inicjały J.K. | Czarny pasek. Opcje: Zamieniaj sygnatury akt | Usuń obrazy z wyniku | Akceptuj śledzone zmiany (Word) | Usuń komentarze (Word). Przycisk: Znajdź dane. Postęp: Czytam plik… → Szukam danych… → Gotowe: {n} trafień w {g} grupach
+Krok 2: Tryb: Anonimizacja (dane zamieniamy na znaczniki, nie da się ich przywrócić) | Pseudonimizacja (dostajesz też plik mapy, żeby przywrócić dane w odpowiedzi od AI). Profil: Standardowy | Ścisły (zamienia dodatkowo daty, każdą nazwę miejscowości i sygnatury) | Do czatu AI (profil ścisły, kwoty, znaki spraw, sygnatury i nazwa pliku bez danych; pokazuje ostrzeżenie o poufności). Oznaczenie: [OSOBA_1] (zalecane do AI) | Inicjały J.K. | Czarny pasek. Opcje: Zamieniaj sygnatury akt | Ukrywaj kwoty | Ukrywaj parametry instalacji (moc, ilości, objętości) | Usuń obrazy z wyniku | Akceptuj śledzone zmiany (Word) | Usuń komentarze (Word). Nazwa pliku wynikowego: Zamień dane w nazwie | Nazwa neutralna (dokument-1.anon.docx). Lista własna: Frazy, które ukrywamy albo pomijamy w każdym dokumencie, np. nazwy klientów, projektów i dostawców. Lista działa w tej karcie, dopóki jej nie zapiszesz do pliku. | Wczytaj listę | Hasło do listy (opcjonalnie) | Otwórz listę | Zapisz listę | Na liście: {h} do ukrycia, {i} do pominięcia. | Do pliku trafiają też decyzje „Ukryj wszędzie” i „To nie są dane osobowe” z tej sesji. Z hasłem plik jest zaszyfrowany. | Lista jest zaszyfrowana. Wpisz hasło i kliknij „Otwórz listę”. | Hasło nie pasuje do tej listy. | To nie jest plik listy z Anonimizatora. Wybierz plik z końcówką .lista.json. Przycisk: Znajdź dane. Postęp: Czytam plik… → Szukam danych… → Gotowe: {n} trafień w {g} grupach
 Krok 3: Sprawdź, co znaleźliśmy | Kliknij zaznaczenie, żeby je odznaczyć. Zaznacz tekst myszą, żeby ukryć pominięty fragment. Zmiana obejmuje wszystkie wystąpienia. | Grupy: Osoby, Identyfikatory, Adresy, Firmy, Kontakt, Inne | Wiersz: {nazwa} · {n} wystąpień | Menu: Ukryj wszędzie „{tekst}” · To nie są dane osobowe · Zmień typ
-Krok 4: Pobierz wynik | Kopiuj tekst | Pobierz mapę | Hasło do mapy (opcjonalnie) | Bez mapy nie przywrócisz danych. Nie wysyłaj jej do AI i nie dołączaj do wiadomości z dokumentem. | Skopiowano {n} znaków. | Wyczyść wszystko → Usunąć pliki i wyniki z tej karty? Tej operacji nie da się cofnąć.
+Baner poufności (nieblokujący, nad podglądem): Dokument zawiera oznaczenia poufności. Anonimizacja nie zwalnia z umowy o poufności. Przed wklejeniem do AI sprawdź, czy wolno to zrobić. | Znaleźliśmy {n} oznaczeń: | {dokument}, akapit {p}: „{cytat}” | {dokument}, nazwa pliku: „{cytat}” | i {n} w innych miejscach. Przypomnienie w kroku 4: Dokument ma oznaczenia poufności. Sprawdź, czy wolno go wkleić do AI.
+Krok 4: Pobierz wynik | Kopiuj tekst | Pobierz mapę | Hasło do mapy (opcjonalnie) | Bez mapy nie przywrócisz danych. Nie wysyłaj jej do AI i nie dołączaj do wiadomości z dokumentem. | Skopiowano {n} znaków. | Nazwa pliku wyniku: {name} | Podgląd wyniku: Zaznacz fragment myszą albo klawiaturą i skopiuj tylko go. Fragment też sprawdzamy pod kątem pozostałości. | Kopiuj zaznaczony fragment | Najpierw zaznacz fragment w podglądzie wyniku. | W zaznaczonym fragmencie zostało „{word}”, które pasuje do ukrytych danych {tag}. Nie skopiowaliśmy go. Ukryj to słowo w kroku „Sprawdź” i zaznacz fragment jeszcze raz. | Przeglądarka nie pozwoliła skopiować tekstu. Kliknij w okno strony i spróbuj jeszcze raz. | Wyczyść wszystko → Usunąć pliki i wyniki z tej karty? Tej operacji nie da się cofnąć.
 Komunikaty:
 - doc: Nie obsługujemy formatu .doc. Otwórz plik w Wordzie, zapisz go jako .docx i wgraj ponownie.
 - tooLarge: Ten plik ma {size} MB, a w przeglądarce limit wynosi 50 MB. Program na komputer nie ma tego limitu.
@@ -82,6 +83,7 @@ Komunikaty:
 - broken: Nie udało się otworzyć pliku. Może być uszkodzony albo zabezpieczony hasłem.
 - zipLimit: Plik po rozpakowaniu przekracza 200 MB. Przerwaliśmy odczyt, żeby nie zawiesić przeglądarki.
 - gate: W wyniku zostało słowo „{word}” (akapit {p}), które pasuje do ukrytej osoby {tag}. Ukryj je albo oznacz jako inne słowo, a potem pobierz plik.
+- gateName: W nazwie pliku zostało „{word}”, które pasuje do ukrytych danych {tag}. Wybierz nazwę neutralną albo ukryj to słowo.
 - none: Nie znaleźliśmy danych osobowych. Przejrzyj tekst przed wysłaniem: rzadkie nazwiska mogą zostać nierozpoznane.
 Liczebniki odmieniaj przez Intl.PluralRules("pl"): 1 obraz, 2–4 obrazy, 5 obrazów.
 
@@ -112,7 +114,7 @@ Odinstalowanie: Ustawienia → Aplikacje → Anonimizator → Odinstaluj.
 H2: Co się dzieje po wgraniu pliku
 1. Przeglądarka czyta plik z dysku. Nic nie jest wysyłane.
 2. Z pliku wyciągamy tekst i zapamiętujemy, gdzie stał każdy fragment, żeby później podmienić go w tym samym miejscu.
-3. Szukamy danych: numery sprawdzamy sumą kontrolną, nazwiska słownikiem i regułami odmiany, adresy wzorcami.
+3. Szukamy danych: numery sprawdzamy sumą kontrolną, nazwiska słownikiem i regułami odmiany, adresy, numery działek, kwoty i znaki spraw wzorcami.
 4. Łączymy odmiany tej samej osoby w jeden wpis i szukamy wszystkich jej wystąpień.
 5. Pokazujemy wynik do sprawdzenia.
 6. Podmieniamy dane i jeszcze raz przeszukujemy wynik. Jeśli zostało cokolwiek z oryginału, blokujemy pobranie i pokazujemy to miejsce.

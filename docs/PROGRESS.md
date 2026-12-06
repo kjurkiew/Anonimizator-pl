@@ -25,10 +25,11 @@ Ostatnia aktualizacja: 2026-12-06.
 - M10 Dokumentacja: README (PL) i README.en.md, SECURITY, CONTRIBUTING (commity i teksty), CODE_OF_CONDUCT, THIRD_PARTY_INSPIRATIONS, DATA_SOURCES, `deploy/README.md`; przegląd pod kątem założeń projektu (bez LLM, bez sieci, bez prawdziwych danych, bez obietnic pełnej anonimizacji) i stylu tekstów.
 
 - M11 Luki z testu DLP (dokument kontrolny z tabelą): kontekst z poprzednich komórek tabeli dla detektorów numerów; REGON, NRB bez „PL”, dowód i karta (4-4-4-4 z CVV) z błędną sumą przy etykiecie; nowe typy: prawo jazdy, numer dokumentu (ZUS ZLA, PWZ), SSN, adres MAC, hasło lub klucz (etykiety, formaty kluczy, CVV), dane o zdrowiu (rozpoznanie, ICD-10, grupa krwi, choroby, alergie), dane szczególne (partia, związek zawodowy, wyznanie); imiona angielskie, adresy angielskie, telefony zagraniczne, imię i nazwisko w ścieżce URL; nazwa firmy po „pod firmą”; wspólny znacznik dla odmienionego nazwiska dwuczłonowego; miejscowość związana z osobą albo umową także w profilu standardowym. Korpus: szablon „incydent”.
+- M12 Dokumenty inwestycji budowlanych i energetycznych: nowe typy działka ewidencyjna (wyzwalacze, listy, zakresy, TERYT, komórka tabeli), obręb i arkusz mapy, kwota (z walutą, mnożnikiem, stawką i słownie, wspólny znacznik dla tej samej wartości), znak sprawy i numer umowy, decyzji, wniosku (JRWA bez etykiety, reszta po etykiecie), współrzędne (WGS84, stopnie, PL-1992/PL-2000), parametr instalacji (opcja), numer producenta rolnego, nazwa z listy; gmina, powiat i sołectwo w profilu ścisłym. Opcje „Ukrywaj kwoty”, „Ukrywaj parametry instalacji”, „Nazwa pliku wynikowego”; ustawienie „Do czatu AI” (ADR 0007); ostrzeżenie o oznaczeniach poufności w podglądzie i raporcie; lista własna w pliku JSON, opcjonalnie szyfrowana (ADR 0008); „Ukryj wszędzie” z odmianą osób i miejscowości; dane w nazwie pliku zamieniane i sprawdzane bramką; kopiowanie zaznaczonego fragmentu wyniku przez bramkę. Korpus: pięć szablonów projektowych liczonych z ustawieniem „Do czatu AI” i progi per typ.
 
 ## Podsumowanie
 
-Działa: strona (7 podstron) i program Tauri z tym samym silnikiem; DOCX, ODT, PDF, TXT, MD; anonimizacja i pseudonimizacja z mapą (opcjonalnie szyfrowaną) i przywracaniem; profile standardowy i ścisły; bramka szczątkowa blokuje pobranie i kopiowanie. Testy: 222 jednostkowe i korpusowe (Vitest), 31 w przeglądarce (Playwright + axe), 2 w Rust. Korpus: wszystkie kategorie powyżej progów.
+Działa: strona (7 podstron) i program Tauri z tym samym silnikiem; DOCX, ODT, PDF, TXT, MD; anonimizacja i pseudonimizacja z mapą (opcjonalnie szyfrowaną) i przywracaniem; profile standardowy i ścisły oraz ustawienie „Do czatu AI”; bramka szczątkowa blokuje pobranie i kopiowanie. Testy: 290 jednostkowych i korpusowych (Vitest), 35 w przeglądarce (Playwright + axe), 2 w Rust. Korpus: wszystkie kategorie i nowe typy powyżej progów w obu przebiegach.
 
 ## Znane ograniczenia
 
@@ -38,6 +39,15 @@ Działa: strona (7 podstron) i program Tauri z tym samym silnikiem; DOCX, ODT, P
 - Paszport i księga wieczysta bez sumy kontrolnej (ADR 0003).
 - Odmiana miejscowości spoza listy z formami jest przybliżona.
 - Dane o zdrowiu i dane szczególne rozpoznajemy po liście chorób i słowach kluczowych; opis stanu zdrowia własnymi słowami może przejść. Imiona angielskie to krótka lista popularnych imion.
+- Działka bez wyzwalacza („dz.”, „działka nr”, „nr ewid.”) i nie w formacie TERYT nie jest wykrywana; sam ułamek „123/4” w zdaniu zostaje.
+- Obręb, gmina i powiat spoza słownika bez słowa „obręb”, „gmina”, „powiat”, „sołectwo” przechodzą. Obręb i wieś o tej samej nazwie dzielą znacznik, a jego rdzeń (`OBREB` albo `MIEJSCOWOSC`) wynika z pierwszego wystąpienia.
+- Kwoty bez waluty („wynagrodzenie 150 000”) i opisowe („półtora miliona”) nie są wykrywane. W profilu standardowym kwoty zostają, chyba że włączysz „Ukrywaj kwoty”.
+- Znaki spraw w formatach innych niż JRWA są wykrywane tylko po etykiecie („znak:”, „umowa nr”, „decyzja nr”). Numery faktur, ofert i zamówień nie są zamieniane. W profilu standardowym numer umowy po „umowa nr” jest teraz zamieniany.
+- Współrzędne: bez etykiety tylko para z co najmniej czterema miejscami po przecinku w granicach Polski; pojedyncza liczba i inne układy (np. UTM) przechodzą.
+- Parametry instalacji są domyślnie wyłączone także w profilu ścisłym: moc i ilości często są potrzebne AI do oceny dokumentu, a w małej gminie mogą zdradzić projekt.
+- Ostrzeżenie o poufności opiera się na słowach kluczowych. Nie rozumie treści i nie zastępuje oceny, czy dokument wolno przekazać.
+- Bramka sprawdza nazwę pliku dokładnym dopasowaniem; wersja bez polskich znaków („Nowa_Wies”) jest zamieniana przy podmianie, ale bramka jej osobno nie szuka.
+- Nazwa firmy z „sp. z o.o.” na końcu zdania zabiera kropkę kończącą zdanie.
 - Program na komputer nie ma podpisu cyfrowego (SmartScreen, Gatekeeper ostrzegą).
 - Instalatory Windows i macOS nie były uruchamiane ręcznie; GitHub Actions zbudował wszystkie pakiety v0.1.0, lokalnie sprawdzono tylko `.deb`.
 - Atestacja pochodzenia (`gh attestation verify`) działa tylko dla publicznego repozytorium; dla prywatnego GitHub jej nie zapisuje, więc krok jest wtedy pomijany.
@@ -50,6 +60,8 @@ Działa: strona (7 podstron) i program Tauri z tym samym silnikiem; DOCX, ODT, P
 - 0004 pdf.js pod `connect-src 'none'`
 - 0005 OCR jako punkt rozszerzeń (wersja 1.1)
 - 0006 Silnik i formaty w jednym Web Workerze
+- 0007 „Do czatu AI” jako zestaw opcji, nie trzeci profil
+- 0008 Plik listy własnej
 
 ## Do zrobienia
 

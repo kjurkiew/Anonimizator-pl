@@ -9,7 +9,7 @@ description: Co się dzieje z plikiem po wgraniu, dlaczego strona nie może go w
 
 1. Przeglądarka czyta plik z dysku. Nic nie jest wysyłane.
 2. Z pliku wyciągamy tekst i zapamiętujemy, gdzie stał każdy fragment, żeby później podmienić go w tym samym miejscu.
-3. Szukamy danych: numery sprawdzamy sumą kontrolną, nazwiska słownikiem i regułami odmiany, adresy wzorcami.
+3. Szukamy danych: numery sprawdzamy sumą kontrolną, nazwiska słownikiem i regułami odmiany, adresy, numery działek, kwoty i znaki spraw wzorcami.
 4. Łączymy odmiany tej samej osoby w jeden wpis i szukamy wszystkich jej wystąpień.
 5. Pokazujemy wynik do sprawdzenia.
 6. Podmieniamy dane i jeszcze raz przeszukujemy wynik. Jeśli zostało cokolwiek z oryginału, blokujemy pobranie i pokazujemy to miejsce.
