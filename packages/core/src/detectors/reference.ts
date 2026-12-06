@@ -14,7 +14,7 @@ const JRWA = new RegExp(
 // "decyzja nr", "umowy dzierżawy nr", "umowa o przyłączenie nr", "warunków przyłączenia nr".
 const DOC_WORDS = '(?:decyzj|postanowieni|umow|wnios(?:ek|k)|aneks|warunk\\p{L}*\\s+przyłączeni)';
 const WITH_NR = new RegExp(
-  `(?<![\\p{L}])${DOC_WORDS}\\p{L}*(?:\\s+(?:o\\s+\\p{L}+|\\p{Ll}+))?\\s+(?:nr|numer)\\.?\\s*:?\\s*`,
+  `(?<![\\p{L}])${DOC_WORDS}\\p{L}*(?:\\s+(?:o\\s+\\p{L}+|\\p{L}+)){0,2}?\\s+(?:nr|numer)\\.?\\s*:?\\s*`,
   'giu',
 );
 // "znak:", "znak sprawy", "nasz znak", "Wasz znak", "nr wniosku", "numer umowy".

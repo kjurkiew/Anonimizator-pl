@@ -26,6 +26,7 @@ describe('reference detector', () => {
       ['postanowienia nr P-7/2025', 'P-7/2025'],
       ['umowa nr 12/2025/BG', '12/2025/BG'],
       ['umowy dzierżawy nr UD/3/2025,', 'UD/3/2025'],
+      ['UMOWA DZIERŻAWY GRUNTU nr UD/3/2025', 'UD/3/2025'],
       ['wniosek nr WP/123456/2025.', 'WP/123456/2025'],
       ['nr wniosku WP/123456/2025', 'WP/123456/2025'],
       ['warunki przyłączenia nr WP/0042/2025', 'WP/0042/2025'],
