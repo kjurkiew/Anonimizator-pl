@@ -6,7 +6,8 @@ export { generateForms, lemmaCandidates, PARADIGMS, type Gender } from './inflec
 export { Lexicon, type RawLexicon, type NameAnalysis } from './lexicon';
 export { AhoCorasick } from './aho';
 export { resolveOverlaps } from './resolve';
-export { Engine, applyReplacements } from './pipeline';
+export { Engine, applyReplacements, stem } from './pipeline';
+export { findConfidential, scanDocument } from './confidential';
 export * from './map';
 export { restore, type RestoreResult } from './restore';
 export { DETECTORS, PERSON_TRIGGERS } from './detectors';

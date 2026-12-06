@@ -1,4 +1,5 @@
 import { AhoCorasick } from './aho';
+import { scanDocument } from './confidential';
 import { DETECTORS, type RawSpan } from './detectors';
 import { generateForms, type Gender } from './inflection';
 import { Lexicon, titleCase } from './lexicon';
@@ -213,7 +214,7 @@ export class Engine {
         segments,
         leaks: [],
         warnings: doc.warnings,
-        confidential: [],
+        confidential: options.warnConfidential ? scanDocument(doc.name, doc.segments) : [],
       };
     });
 
@@ -222,6 +223,7 @@ export class Engine {
     for (const d of documents) d.leaks = gate(d);
 
     const report = buildReport(spans, byKey);
+    report.confidential = documents.reduce((n, d) => n + d.confidential.length, 0);
     const result: BatchResult = { documents, entities, report };
     if (options.mode === 'pseudonymize') result.map = buildMap(entities);
     return result;
