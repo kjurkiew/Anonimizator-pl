@@ -117,7 +117,8 @@ export function writeDocument(
   },
   output: OutputKind = 'same',
 ): WrittenFile {
-  const name = result.name;
+  // The engine has already replaced data in the name (or chosen a neutral one).
+  const name = result.outputName ? `${result.outputName}.${format}` : result.name;
   if (output === 'docx' && format !== 'docx') {
     return {
       name: outputName(name, 'docx'),

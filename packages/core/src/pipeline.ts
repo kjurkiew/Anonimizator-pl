@@ -58,6 +58,24 @@ function contextOnly(form: string): boolean {
   return /^\d{1,4}$/.test(form.trim());
 }
 
+/** Id of the virtual segment that carries the file name through detection and propagation. */
+export const NAME_SEGMENT = '\u0000name';
+
+/** The file name without extension, with separators as spaces (same length, same offsets). */
+function nameText(name: string): string {
+  return stem(name).replace(/[_.+-]/g, ' ');
+}
+
+/** Removes diacritics without changing the length: "Nowa Wieś" → "Nowa Wies". */
+export function fold(s: string): string {
+  let out = '';
+  for (const ch of s) {
+    const f = ch === 'ł' ? 'l' : ch === 'Ł' ? 'L' : ch.normalize('NFD').replace(/\p{M}/gu, '');
+    out += f.length === ch.length ? f : ch;
+  }
+  return out;
+}
+
 function lc(s: string): string {
   return s.toLocaleLowerCase('pl');
 }
@@ -73,8 +91,31 @@ function looseIdRegex(value: string): RegExp {
   return new RegExp(`(?<![\\dA-Za-z])(?:PL[\\s]?)?${body}(?![\\dA-Za-z])`, 'g');
 }
 
+/** Markers in output text: [OSOBA_1], [DATA_2 2024], the black bar. */
+const MARKER_RE = /\[[A-ZĄĆĘŁŃÓŚŹŻ]+(?:_[A-ZĄĆĘŁŃÓŚŹŻ]+)*_\d+(?:\s(?:19|20)\d{2})?\]|█+/g;
+
 export class Engine {
+  /** Gate of the last run, for checking a fragment the user copies. */
+  private lastGate: ((doc: DocumentResult) => Leak[]) | undefined;
+
   constructor(readonly lexicon: Lexicon) {}
+
+  /**
+   * Checks a fragment of the output (e.g. a selection the user copies) against all entities of the
+   * last run. Markers are masked first, so "[OSOBA_1]" does not count. Paragraph is always 1.
+   */
+  checkFragment(text: string): Leak[] {
+    if (!this.lastGate) return [];
+    const masked = text.replace(MARKER_RE, (m) => ' '.repeat(m.length));
+    return this.lastGate({
+      name: '',
+      outputName: '',
+      segments: [{ id: 'fragment', original: masked, output: masked, spans: [], replacements: [] }],
+      leaks: [],
+      warnings: [],
+      confidential: [],
+    }).map((l) => ({ ...l, text: text.slice(l.start, l.end) }));
+  }
 
   /** Detects spans in one piece of text. Offsets refer to the original text. */
   detect(text: string, profile: Profile = 'standard', lead?: string): Span[] {
@@ -118,8 +159,20 @@ export class Engine {
    * Runs the full pipeline over a batch of documents: detection, decisions, entity linking,
    * propagation, replacement, residual gate and report.
    */
-  run(docs: DocumentModel[], opts: Partial<Options> = {}, decisions: Decision[] = []): BatchResult {
+  run(
+    input: DocumentModel[],
+    opts: Partial<Options> = {},
+    decisions: Decision[] = [],
+  ): BatchResult {
     const options: Options = { ...DEFAULT_OPTIONS, ...opts };
+    // The file name goes through the pipeline as one more segment, so it shares tags and the gate.
+    const withName = options.fileName === 'replace';
+    const docs: DocumentModel[] = withName
+      ? input.map((d) => ({
+          ...d,
+          segments: [...d.segments, { id: NAME_SEGMENT, text: nameText(d.name) }],
+        }))
+      : input;
     const ignored = new Set(
       decisions.filter((d) => d.kind === 'ignore').map((d) => lc(d.text.trim())),
     );
@@ -129,10 +182,13 @@ export class Engine {
     docs.forEach((doc, docIndex) => {
       doc.segments.forEach((seg, segIndex) => {
         // The two previous segments give left context to table cells: the label sits in the cell before.
-        const lead = doc.segments
-          .slice(Math.max(0, segIndex - 2), segIndex)
-          .map((p) => p.text)
-          .join('\n');
+        const lead =
+          seg.id === NAME_SEGMENT
+            ? undefined
+            : doc.segments
+                .slice(Math.max(0, segIndex - 2), segIndex)
+                .map((p) => p.text)
+                .join('\n');
         for (const r of this.detectRaw(seg.text, options.profile, lead)) {
           spans.push({
             ...this.toSpan(seg.text, r),
@@ -208,13 +264,32 @@ export class Engine {
         segments,
         leaks: [],
         warnings: doc.warnings,
-        confidential: options.warnConfidential ? scanDocument(doc.name, doc.segments) : [],
+        confidential: options.warnConfidential
+          ? scanDocument(doc.name, input[docIndex]!.segments)
+          : [],
       };
     });
 
-    // 8. Residual gate.
+    // 8. Residual gate, then the file name: tags without brackets, or a neutral name.
     const gate = this.buildGate(entities, spans);
-    for (const d of documents) d.leaks = gate(d);
+    this.lastGate = gate;
+    documents.forEach((d, i) => {
+      d.leaks = gate(d);
+      if (!withName) {
+        if (options.fileName === 'neutral') d.outputName = `dokument-${i + 1}`;
+        return;
+      }
+      const named = d.segments.pop()!;
+      const original = stem(d.name);
+      d.outputName = applyReplacements(
+        original,
+        named.replacements.map((r) => ({
+          ...r,
+          text: byKey.get(r.key)?.tag || TAG_OF[byKey.get(r.key)?.type ?? 'TERM'],
+        })),
+      );
+      for (const l of d.leaks) if (l.segmentId === NAME_SEGMENT) l.paragraph = 0;
+    });
 
     const report = buildReport(spans, byKey);
     report.confidential = documents.reduce((n, d) => n + d.confidential.length, 0);
@@ -333,12 +408,14 @@ export class Engine {
     const exact = new AhoCorasick<{ key: string; type: EntityType }>(false);
     const loose: Array<{ re: RegExp; key: string; type: EntityType }> = [];
     const seenPattern = new Set<string>();
+    const patterns: Array<[string, string, EntityType]> = [];
     const addPattern = (p: string, key: string, type: EntityType) => {
       if (p.length < 2 || contextOnly(p) || ignored.has(lc(p))) return;
       const k = p + '\u0000' + key;
       if (seenPattern.has(k)) return;
       seenPattern.add(k);
       exact.add(p, { key, type });
+      patterns.push([p, key, type]);
     };
     const personForms = new Map<
       string,
@@ -376,10 +453,18 @@ export class Engine {
           addPattern(f, key, 'PERSON');
       }
     }
+    // File names are often written without diacritics: "Nowa_Wies" for "Nowa Wieś".
+    const folded = new AhoCorasick<{ key: string; type: EntityType }>(true);
+    for (const [text, key, type] of patterns)
+      if (text.length >= 3 && fold(text) !== text) folded.add(fold(text), { key, type });
     const extra: WorkSpan[] = [];
     docs.forEach((doc, docIndex) =>
       doc.segments.forEach((seg, segIndex) => {
-        for (const m of exact.search(seg.text)) {
+        const hits =
+          seg.id === NAME_SEGMENT
+            ? [...exact.search(seg.text), ...folded.search(fold(seg.text))]
+            : exact.search(seg.text);
+        for (const m of hits) {
           extra.push({
             start: m.start,
             end: m.end,
