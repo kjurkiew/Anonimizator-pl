@@ -6,7 +6,8 @@
   "type": "module",
   "scripts": {
     "test": "playwright test --trace off",
-    "serve": "node serve.mjs"
+    "serve": "node serve.mjs",
+    "demo": "node demo/record.mjs"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
