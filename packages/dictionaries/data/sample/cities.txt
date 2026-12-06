@@ -158,3 +158,9 @@ Kozienice|Kozienic|Kozienicach
 Busko-Zdrój|Buska-Zdroju|Busku-Zdroju
 Końskie|Końskich
 Skarżysko-Kamienna|Skarżyska-Kamiennej|Skarżysku-Kamiennej
+Nowa Wieś|Nowej Wsi|Nową Wieś|Nową Wsią
+Stara Wieś|Starej Wsi|Starą Wieś|Starą Wsią
+Zalesie|Zalesia|Zalesiu|Zalesiem
+Kamionka|Kamionki|Kamionce|Kamionkę|Kamionką
+Dąbrówka|Dąbrówki|Dąbrówce|Dąbrówkę|Dąbrówką
+Płońsk|Płońska|Płońsku|Płońskiem

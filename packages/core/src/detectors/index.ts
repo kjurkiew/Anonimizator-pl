@@ -20,6 +20,7 @@ import {
   detectRegon,
   detectVin,
 } from './identifiers';
+import { detectParcels, detectPrecincts } from './land';
 import { detectPersons } from './person';
 import { detectHealth, detectSecrets, detectSpecialCategories } from './sensitive';
 
@@ -57,4 +58,6 @@ export const DETECTORS: Record<string, Detector> = {
   secrets: detectSecrets,
   health: detectHealth,
   special: detectSpecialCategories,
+  parcels: detectParcels,
+  precincts: detectPrecincts,
 };

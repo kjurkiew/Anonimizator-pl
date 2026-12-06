@@ -47,6 +47,14 @@ interface WorkSpan extends Span {
   forms?: string[];
 }
 
+/**
+ * Forms that are only meaningful next to their trigger ("dz. nr 15", "ark. mapy 3"). Searching
+ * for them elsewhere would hit any "15" in the text, so they are neither propagated nor gated.
+ */
+function contextOnly(form: string): boolean {
+  return /^\d{1,4}$/.test(form.trim());
+}
+
 function lc(s: string): string {
   return s.toLocaleLowerCase('pl');
 }
@@ -197,7 +205,14 @@ export class Engine {
           replacements,
         };
       });
-      return { name: doc.name, segments, leaks: [], warnings: doc.warnings };
+      return {
+        name: doc.name,
+        outputName: stem(doc.name),
+        segments,
+        leaks: [],
+        warnings: doc.warnings,
+        confidential: [],
+      };
     });
 
     // 8. Residual gate.
@@ -288,7 +303,7 @@ export class Engine {
     const loose: Array<{ re: RegExp; key: string; type: EntityType }> = [];
     const seenPattern = new Set<string>();
     const addPattern = (p: string, key: string, type: EntityType) => {
-      if (p.length < 2 || ignored.has(lc(p))) return;
+      if (p.length < 2 || contextOnly(p) || ignored.has(lc(p))) return;
       const k = p + '\u0000' + key;
       if (seenPattern.has(k)) return;
       seenPattern.add(k);
@@ -520,7 +535,7 @@ export class Engine {
       if (!e.enabled) continue;
       for (const f of e.forms) {
         if (NUMERIC.has(e.type)) loose.push({ re: looseIdRegex(f), e });
-        else if (f.length >= 2) {
+        else if (f.length >= 2 && !contextOnly(f)) {
           ac.add(f, e);
           if (e.type === 'PERSON') ac.add(f.toUpperCase(), e);
         }
@@ -565,6 +580,13 @@ export class Engine {
       return dedupeLeaks(leaks);
     };
   }
+}
+
+/** File name without its extension: "akt.docx" → "akt". */
+export function stem(name: string): string {
+  const base = name.split(/[\\/]/).pop() ?? name;
+  const dot = base.lastIndexOf('.');
+  return dot > 0 ? base.slice(0, dot) : base;
 }
 
 function add(map: Map<string, Set<string>>, k: string, v: string) {
@@ -624,7 +646,7 @@ function dedupeLeaks(leaks: Leak[]): Leak[] {
 }
 
 function buildReport(spans: WorkSpan[], byKey: Map<string, Entity>): Report {
-  const report: Report = { totalHits: 0, groups: 0, byType: {}, byCategory: {} };
+  const report: Report = { totalHits: 0, groups: 0, byType: {}, byCategory: {}, confidential: 0 };
   const groups = new Set<string>();
   for (const s of spans) {
     const e = byKey.get(s.key!);

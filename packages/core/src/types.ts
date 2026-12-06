@@ -28,7 +28,15 @@ export type EntityType =
   | 'FOREIGN_ID'
   | 'SECRET'
   | 'HEALTH'
-  | 'SENSITIVE';
+  | 'SENSITIVE'
+  | 'PARCEL'
+  | 'PRECINCT'
+  | 'AMOUNT'
+  | 'REFERENCE'
+  | 'COORDINATES'
+  | 'PARAMETER'
+  | 'FARMER_ID'
+  | 'TERM';
 
 export type Category = 'persons' | 'identifiers' | 'addresses' | 'companies' | 'contact' | 'other';
 
@@ -62,6 +70,14 @@ export const CATEGORY_OF: Record<EntityType, Category> = {
   SECRET: 'other',
   HEALTH: 'other',
   SENSITIVE: 'other',
+  PARCEL: 'addresses',
+  PRECINCT: 'addresses',
+  AMOUNT: 'other',
+  REFERENCE: 'other',
+  COORDINATES: 'addresses',
+  PARAMETER: 'other',
+  FARMER_ID: 'identifiers',
+  TERM: 'other',
 };
 
 /** Tag stem used in replacement markers such as [OSOBA_1]. */
@@ -95,6 +111,14 @@ export const TAG_OF: Record<EntityType, string> = {
   SECRET: 'SEKRET',
   HEALTH: 'ZDROWIE',
   SENSITIVE: 'DANE_SZCZEGOLNE',
+  PARCEL: 'DZIALKA',
+  PRECINCT: 'OBREB',
+  AMOUNT: 'KWOTA',
+  REFERENCE: 'ZNAK',
+  COORDINATES: 'WSPOLRZEDNE',
+  PARAMETER: 'PARAMETR',
+  FARMER_ID: 'PRODUCENT',
+  TERM: 'NAZWA',
 };
 
 /** Polish display names for entity types, used in the UI. */
@@ -128,6 +152,14 @@ export const LABEL_OF: Record<EntityType, string> = {
   SECRET: 'Hasło lub klucz',
   HEALTH: 'Dane o zdrowiu',
   SENSITIVE: 'Dane szczególne',
+  PARCEL: 'Działka ewidencyjna',
+  PRECINCT: 'Obręb lub arkusz mapy',
+  AMOUNT: 'Kwota',
+  REFERENCE: 'Znak sprawy lub numer pisma',
+  COORDINATES: 'Współrzędne',
+  PARAMETER: 'Parametr instalacji',
+  FARMER_ID: 'Numer producenta rolnego',
+  TERM: 'Nazwa z listy',
 };
 
 /** A detected fragment of personal data. Offsets are UTF-16 indices into the segment text. */
@@ -180,7 +212,17 @@ export interface Options {
   keepYear: boolean;
   /** Spans below this confidence are reported but not replaced by default. */
   minConfidence: number;
+  /** Replace amounts of money. Undefined: on in the strict profile, off in the standard one. */
+  hideAmounts?: boolean;
+  /** Replace technical parameters of an installation (power, capacity, volume). */
+  hideParameters: boolean;
+  /** Output file name: replace data found in the name, or use a neutral name ("dokument-1"). */
+  fileName: FileNameMode;
+  /** Look for confidentiality markings ("tajemnica przedsiębiorstwa", "NDA") and report them. */
+  warnConfidential: boolean;
 }
+
+export type FileNameMode = 'replace' | 'neutral';
 
 export const DEFAULT_OPTIONS: Options = {
   mode: 'anonymize',
@@ -189,11 +231,33 @@ export const DEFAULT_OPTIONS: Options = {
   replaceCaseNumbers: false,
   keepYear: false,
   minConfidence: 0.5,
+  hideParameters: false,
+  fileName: 'replace',
+  warnConfidential: true,
 };
+
+/**
+ * Settings for text that goes to an AI chat: the strict profile plus amounts, case numbers, a
+ * cleaned file name and the confidentiality warning. A set of options, not a profile (ADR 0007).
+ */
+export const AI_CHAT_PRESET: Readonly<Partial<Options>> = Object.freeze({
+  profile: 'strict',
+  marker: 'tag',
+  hideAmounts: true,
+  hideParameters: false,
+  replaceCaseNumbers: true,
+  fileName: 'replace',
+  warnConfidential: true,
+});
+
+/** Whether amounts are replaced under the given options. */
+export function amountsHidden(o: Pick<Options, 'hideAmounts' | 'profile'>): boolean {
+  return o.hideAmounts ?? o.profile === 'strict';
+}
 
 /** A user decision, applied as a rule across all documents in a batch. */
 export type Decision =
-  /** Hide every occurrence of the text (and its inflected forms for persons). */
+  /** Hide every occurrence of the text (and its inflected forms for persons and cities). */
   | { kind: 'hide'; text: string; type: EntityType }
   /** The text is not personal data: drop every span with this text. */
   | { kind: 'ignore'; text: string }
@@ -242,11 +306,25 @@ export interface Leak {
   paragraph: number;
 }
 
+/** A confidentiality marking found in a document. Nothing is replaced; the UI shows a warning. */
+export interface ConfidentialMark {
+  /** Segment id, or undefined for the file name. */
+  segmentId?: string;
+  /** 1-based paragraph number, 0 for the file name. */
+  paragraph: number;
+  start: number;
+  end: number;
+  text: string;
+}
+
 export interface DocumentResult {
   name: string;
+  /** Output file name without extension, with data replaced or neutral ("dokument-1"). */
+  outputName: string;
   segments: SegmentResult[];
   leaks: Leak[];
   warnings: Warning[];
+  confidential: ConfidentialMark[];
 }
 
 export interface BatchResult {
@@ -262,6 +340,8 @@ export interface Report {
   groups: number;
   byType: Partial<Record<EntityType, number>>;
   byCategory: Partial<Record<Category, number>>;
+  /** Number of confidentiality markings in the batch (0 when the check is off). */
+  confidential: number;
 }
 
 export interface PiiMapEntry {
