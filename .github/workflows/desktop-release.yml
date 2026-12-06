@@ -18,8 +18,9 @@ on:
         type: string
         required: false
         default: ''
-  release:
-    types: [published]
+  # No `release: published` trigger: release-please creates the release with a personal token, which
+  # would fire that event too, and release-please.yml already calls this workflow. Two runs would
+  # build and upload the same assets to one release at the same time.
 
 permissions:
   contents: write
@@ -27,7 +28,7 @@ permissions:
   attestations: write
 
 env:
-  TAG: ${{ inputs.tag || github.event.release.tag_name || '' }}
+  TAG: ${{ inputs.tag || '' }}
 
 jobs:
   build:
