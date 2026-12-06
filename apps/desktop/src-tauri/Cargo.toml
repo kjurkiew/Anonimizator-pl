@@ -1,6 +1,6 @@
 [package]
 name = "anonimizator"
-version = "0.3.1" # x-release-please-version
+version = "0.4.0" # x-release-please-version
 description = "Local anonymisation of Polish documents"
 license = "Apache-2.0"
 edition = "2021"

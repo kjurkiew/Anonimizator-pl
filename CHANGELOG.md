@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.0](https://github.com/kjurkiew/Anonimizator-pl/compare/v0.3.1...v0.4.0) (2026-12-06)
+
+
+### Nowe funkcje
+
+* detect data in construction and energy project documents, add the AI chat preset ([#11](https://github.com/kjurkiew/Anonimizator-pl/issues/11)) ([fadcad1](https://github.com/kjurkiew/Anonimizator-pl/commit/fadcad1dc779078e23355688be8ac82e0dcf9869))
+
 ## [0.3.1](https://github.com/kjurkiew/Anonimizator-pl/compare/v0.3.0...v0.3.1) (2026-12-06)
 
 
