@@ -217,6 +217,49 @@ describe('special categories (art. 9 GDPR)', () => {
     expect(texts(detectHealth, 'Rak Kowalski przyszedł')).toEqual([]);
   });
 
+  it('ICD-10 code keeps its decimal subcode in one span', () => {
+    for (const code of ['J45.0', 'J45.01', 'S72.001', 'S72.001A']) {
+      expect(texts(detectHealth, `kod ICD-10: ${code}`)).toEqual([code]);
+      expect(texts(detectHealth, `Rozpoznanie: ${code}`)).toEqual(expect.arrayContaining([code]));
+    }
+    // The label is matched without regard to case, like the diagnosis rule.
+    expect(texts(detectHealth, 'ROZPOZNANIE: J45.0')).toEqual(expect.arrayContaining(['J45.0']));
+    // A diagnosis that starts with a code runs past the decimal point.
+    expect(texts(detectHealth, 'Rozpoznanie: J45.0 astma oskrzelowa.')).toEqual(
+      expect.arrayContaining(['J45.0 astma oskrzelowa']),
+    );
+  });
+
+  it('ICD-10 code does not swallow a sentence-ending dot or the next word', () => {
+    expect(texts(detectHealth, 'kod ICD-10: J45.')).toEqual(['J45']);
+    expect(texts(detectHealth, 'kod ICD-10: J45. Pacjent wypisany.')).toEqual(['J45']);
+    expect(texts(detectHealth, 'kod ICD-10: J45.0.')).toEqual(['J45.0']);
+    expect(texts(detectHealth, 'kod ICD-10: J45.Kontrola')).toEqual(['J45']);
+    // Not a code: lower-case letter, too many digits, U is reserved.
+    expect(texts(detectHealth, 'kod ICD-10: j45.0')).toEqual([]);
+    expect(texts(detectHealth, 'kod ICD-10: J4500')).toEqual([]);
+    expect(texts(detectHealth, 'kod ICD-10: U07.1')).toEqual([]);
+  });
+
+  it('engine replaces the whole ICD-10 code, subcode included', () => {
+    const r = e.run([
+      doc(
+        'Rozpoznanie: J45.0',
+        'Rozpoznanie: J45.0 astma oskrzelowa.',
+        'Rozpoznanie: S72.001, kontrola za tydzień.',
+        'kod ICD-10: J45.',
+        'kod ICD-10: J45.01 (stan po zaostrzeniu).',
+      ),
+    ]);
+    expect(out(r)).toEqual([
+      'Rozpoznanie: [ZDROWIE_1]',
+      'Rozpoznanie: [ZDROWIE_2].',
+      'Rozpoznanie: [ZDROWIE_3], kontrola za tydzień.',
+      'kod ICD-10: [ZDROWIE_4].',
+      'kod ICD-10: [ZDROWIE_5] (stan po zaostrzeniu).',
+    ]);
+  });
+
   it('party, trade union and religion', () => {
     expect(
       texts(

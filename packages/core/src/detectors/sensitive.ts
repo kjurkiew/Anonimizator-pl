@@ -90,11 +90,15 @@ const DISEASES = [
   'WZW\\s*[ABC]',
 ];
 const DISEASE_RE = new RegExp(`(?<![\\p{L}])(?:${DISEASES.join('|')})(?![\\p{L}])`, 'giu');
-// "Rozpoznanie: …" up to the bracket, comma or end of the sentence.
+// "Rozpoznanie: …" up to the bracket, comma or end of the sentence. A dot before a digit is the
+// decimal point of an ICD-10 code ("J45.0 astma"), not the end of the sentence.
 const DIAGNOSIS_RE =
-  /(?<![\p{L}])(?:rozpoznani[ea]|diagnoz[aęy]|choruje na)\s*:?\s+([^(,;.\n]{3,80})/giu;
-const ICD_RE =
-  /(?<![\p{L}])(?:ICD-?1[01]|kod(?:em)? choroby|rozpoznani[ea])[\s:]*([A-TV-Z]\d{2}(?:\.\d{1,2})?)(?![\d\p{L}])/gu;
+  /(?<![\p{L}])(?:rozpoznani[ea]|diagnoz[aęy]|choruje na)\s*:?\s+((?:[^(,;.\n]|\.(?=\d)){3,80})/giu;
+// The label is matched without regard to case, the code itself only in upper case (a sticky regex
+// run right after the label). The subcode is a dot and a digit, then up to three digits or letters
+// (ICD-10-CM: "S72.001A"); a dot with no digit after it ends the sentence and stays outside.
+const ICD_LABEL_RE = /(?<![\p{L}])(?:ICD-?1[01]|kod(?:em)? choroby|rozpoznani[ea])[\s:]*/giu;
+const ICD_CODE_RE = /[A-TV-Z]\d{2}(?:\.\d[\dA-Z]{0,3})?(?![\d\p{L}])/uy;
 const BLOOD_RE = /(?<![\p{L}])grup[aąęy]\s+krwi\s*:?\s*((?:0|AB|A|B)\s*Rh\s*[+\-−–]?)/giu;
 
 /** Health data (art. 9 GDPR): diagnoses, ICD-10 codes, blood group, named illnesses and allergies. */
@@ -105,9 +109,11 @@ export const detectHealth: Detector = ({ text }) => {
     const start = m.index + m[0].length - m[1]!.length;
     out.push(span(start, start + value.length, 'HEALTH', 0.9, 'diagnosis'));
   }
-  for (const m of matches(ICD_RE, text)) {
-    const start = m.index + m[0].length - m[1]!.length;
-    out.push(span(start, start + m[1]!.length, 'HEALTH', 0.92, 'icd10'));
+  for (const m of matches(ICD_LABEL_RE, text)) {
+    const start = m.index + m[0].length;
+    ICD_CODE_RE.lastIndex = start;
+    const code = ICD_CODE_RE.exec(text);
+    if (code) out.push(span(start, start + code[0].length, 'HEALTH', 0.92, 'icd10'));
   }
   for (const m of matches(BLOOD_RE, text)) {
     const start = m.index + m[0].length - m[1]!.length;
