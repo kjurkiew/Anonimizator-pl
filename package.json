@@ -1,7 +1,7 @@
 {
   "name": "anonimizator-pl",
   "private": true,
-  "version": "0.3.1",
+  "version": "0.4.0",
   "description": "Local, rule-based anonymisation of Polish documents in the browser and on the desktop.",
   "license": "Apache-2.0",
   "type": "module",
