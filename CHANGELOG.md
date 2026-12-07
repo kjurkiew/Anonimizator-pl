@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.5.0](https://github.com/kjurkiew/Anonimizator-pl/compare/v0.4.0...v0.5.0) (2026-12-07)
+
+
+### ⚠ BREAKING CHANGES
+
+* no more desktop installers; the 50 MB file limit always applies.
+
+### Nowe funkcje
+
+* drop the desktop app and show the download right after upload ([#14](https://github.com/kjurkiew/Anonimizator-pl/issues/14)) ([24033a8](https://github.com/kjurkiew/Anonimizator-pl/commit/24033a803f11639b2139d79e932c12e908b66fc3))
+
 ## [0.4.0](https://github.com/kjurkiew/Anonimizator-pl/compare/v0.3.1...v0.4.0) (2026-12-06)
 
 
