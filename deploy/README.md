@@ -19,7 +19,7 @@ Konfiguracja nie ma dyrektywy `log`, więc Caddy nie zapisuje adresów odwiedzaj
 
 ## Wariant B: Cloudflare Pages
 
-Darmowy plan wystarcza: ruch bez limitu, HTTPS i adres `*.pages.dev`. Działa też z prywatnym repozytorium. Plik `deploy/_headers` trafia do `dist/` i ustawia te same nagłówki co Caddy. Cloudflare widzi adresy IP odwiedzających, nie dokumenty.
+Darmowy plan wystarcza: ruch bez limitu, HTTPS i adres `*.pages.dev`. Działa też z prywatnym repozytorium. Pliki `deploy/_headers` i `deploy/_redirects` trafiają do `dist/` i ustawiają te same nagłówki i przekierowania co Caddy. Cloudflare widzi adresy IP odwiedzających, nie dokumenty.
 
 1. Załóż konto na dash.cloudflare.com (wystarczy e-mail).
 2. Utwórz token: My Profile → API Tokens → Create Token → Create Custom Token. Uprawnienie: Account → Cloudflare Pages → Edit. Skopiuj token.

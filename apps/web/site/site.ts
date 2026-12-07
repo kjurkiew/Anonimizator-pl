@@ -19,7 +19,6 @@ const rootPkg = JSON.parse(readFileSync(join(here, '..', '..', '..', 'package.js
 export const OWNER = 'kjurkiew';
 export const REPO = 'Anonimizator-pl';
 export const REPO_URL = `https://github.com/${OWNER}/${REPO}`;
-export const RELEASES_URL = `${REPO_URL}/releases/latest`;
 
 function commit(): string {
   if (process.env.GITHUB_SHA) return process.env.GITHUB_SHA.slice(0, 7);
@@ -62,7 +61,6 @@ function tokens(s: string, version: string, sha: string): string {
     .replace(/\{version\}/g, version)
     .replace(/\{v\}/g, version)
     .replace(/\{commit\}/g, sha)
-    .replace(/\{releases\}/g, RELEASES_URL)
     .replace(/\{owner\}/g, OWNER)
     .replace(/\{repo\}/g, REPO);
 }
@@ -94,7 +92,6 @@ function marked(): Marked {
 
 const NAV = [
   { href: '/jak-to-dziala/', label: 'Jak to działa' },
-  { href: '/pobierz/', label: 'Pobierz' },
   { href: REPO_URL, label: 'Kod na GitHubie' },
 ];
 
@@ -151,7 +148,7 @@ export function renderHome(md: Md, html: Marked): string {
 <div class="hero-text">
 <h1>${escapeHtml(m.h1 ?? '')}</h1>
 <p class="lead">${escapeHtml(m.lead ?? '')}</p>
-<p class="hero-actions"><a class="button" href="/app/">${escapeHtml(m.primary ?? '')}</a> <a class="button secondary" href="/pobierz/">${escapeHtml(m.secondary ?? '')}</a></p>
+<p class="hero-actions"><a class="button" href="/app/">${escapeHtml(m.primary ?? '')}</a> <a class="button secondary" href="/jak-to-dziala/">${escapeHtml(m.secondary ?? '')}</a></p>
 <p class="small muted">${escapeHtml(m.note ?? '').replace('GitHubie', `<a href="${REPO_URL}" rel="noopener noreferrer">GitHubie</a>`)}</p>
 </div>
 <div class="swatches">${swatch('seiji')}${swatch('matsuba')}${swatch('sora')}</div>
@@ -163,7 +160,7 @@ export function renderHome(md: Md, html: Marked): string {
     const title = parts[i + 1]!;
     let body = parts[i + 2]!;
     let inner: string;
-    if (num === '07') {
+    if (num === '06') {
       // Questions (### …) become <details>.
       const qs = body.split(/^### (.+)$/m);
       inner = '';

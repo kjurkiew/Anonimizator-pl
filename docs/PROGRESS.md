@@ -1,9 +1,10 @@
 # Stan prac
 
-Ostatnia aktualizacja: 2026-12-06.
+Ostatnia aktualizacja: 2026-12-07.
 
 ## Zrobione
 
+- Tylko strona (2026-12-07, ADR 0009): usunięty program Tauri (`apps/desktop`), workflow instalatorów, strona `/pobierz/` (przekierowanie na `/`) i instalatory z wydań na GitHubie. Narzędzie szuka danych od razu po wgraniu pliku, „Pobierz wynik” stoi pod listą plików z przyciskami przyklejonymi u góry ekranu, a zmiana ustawienia przelicza wynik.
 - Nowa paleta, etap 1 z 4 (2026-12-05): tokeny semantyczne dla trybu jasnego i ciemnego (mgła #F3F5F4, grafit #131817, akcent #116A5B; w ciemnym #101514, #EDF1EF, #3FB69E), obramowania pól, przycisków motywu i kart dokumentów z kontrastem co najmniej 3:1, nagłówki w kolorze tekstu, nowe kolory trafień, znak marki i favicon jako pasek zaczernienia, `theme-color` dla obu trybów, nowy obraz OG. Pola barw na stronie głównej, pasek kroków i strefa upuszczania zmienią się w kolejnych etapach.
 - Audyt wyglądu i telefonu (2026-12-05): nagłówek na telefonie w dwóch wierszach zamiast trzech, sekcje strony głównej z nagłówkiem w lewej kolumnie zamiast ozdobnych numerów, niższy pasek pól barw, przyciski hero na całą szerokość, stopka bez wiszących kropek. Narzędzie: przycisk „Wybierz pliki” na ekranach dotykowych, kroki bez łamania wiersza, przewinięcie do wyników po wyszukaniu, większe pola wyboru i karty dokumentów.
 
@@ -19,8 +20,8 @@ Ostatnia aktualizacja: 2026-12-06.
 - M6 `packages/ui`: `tokens.css` (seiji, matsuba, sora, bengara; tryb ciemny), fonty woff2 (176 KB), komponenty Svelte 5 (narzędzie, podgląd z oznaczeniami, panel bytów, przywracanie), `pl.json` z liczebnikami przez `Intl.PluralRules`, worker silnika.
 - M7 `apps/web`: wszystkie podstrony z treściami z `docs/CONTENT.md` budowane z Markdownu, CSP w nagłówkach i `<meta>`, `deploy/_headers` i `deploy/Caddyfile`, Playwright (pełny przepływ, zero żądań po „Gotowe”, nasłuch naruszeń CSP, axe AA w obu motywach, układ przy 375/768/1280 px, obsługa klawiaturą, zaczernianie PDF, przywracanie z mapą).
 
-- M8 `apps/desktop`: Tauri 2 z tym samym interfejsem i silnikiem, CSP z `connect-src` tylko dla IPC, uprawnienia `dialog`, `fs` (ścieżki z okien dialogowych), `opener` tylko do strony Releases; wybór plików i folderów, zapis obok oryginału przez komendę Rust z kontrolą nazw (testy `cargo test`), bez limitu rozmiaru. Lokalny build `.deb` z profilem release przeszedł (3,4 MB).
-- M9 CI/CD: `ci.yml` (commitlint, lint, lint-copy, typecheck, testy, korpus, build, Playwright, Rust fmt/clippy/test), `release-please.yml` (wydanie wywołuje budowę instalatorów), `desktop-release.yml` (Windows NSIS + MSI, macOS universal DMG, Linux AppImage + deb, `SHA256SUMS.txt`, atestacja pochodzenia, wyłączony krok podpisu), `deploy-web.yml` (po każdym pushu do `main`: rsync na VPS albo Cloudflare Pages, gdy są sekrety), dependabot, szablony zgłoszeń, `deploy/README.md`.
+- M8 `apps/desktop` (usunięty 2026-12-07): Tauri 2 z tym samym interfejsem i silnikiem, CSP z `connect-src` tylko dla IPC, uprawnienia `dialog`, `fs` (ścieżki z okien dialogowych), `opener` tylko do strony Releases; wybór plików i folderów, zapis obok oryginału przez komendę Rust z kontrolą nazw (testy `cargo test`), bez limitu rozmiaru. Lokalny build `.deb` z profilem release przeszedł (3,4 MB).
+- M9 CI/CD (instalatory i Rust usunięte 2026-12-07): `ci.yml` (commitlint, lint, lint-copy, typecheck, testy, korpus, build, Playwright, Rust fmt/clippy/test), `release-please.yml` (wydanie wywołuje budowę instalatorów), `desktop-release.yml` (Windows NSIS + MSI, macOS universal DMG, Linux AppImage + deb, `SHA256SUMS.txt`, atestacja pochodzenia, wyłączony krok podpisu), `deploy-web.yml` (po każdym pushu do `main`: rsync na VPS albo Cloudflare Pages, gdy są sekrety), dependabot, szablony zgłoszeń, `deploy/README.md`.
 
 - M10 Dokumentacja: README (PL) i README.en.md, SECURITY, CONTRIBUTING (commity i teksty), CODE_OF_CONDUCT, THIRD_PARTY_INSPIRATIONS, DATA_SOURCES, `deploy/README.md`; przegląd pod kątem założeń projektu (bez LLM, bez sieci, bez prawdziwych danych, bez obietnic pełnej anonimizacji) i stylu tekstów.
 
@@ -29,7 +30,7 @@ Ostatnia aktualizacja: 2026-12-06.
 
 ## Podsumowanie
 
-Działa: strona (7 podstron) i program Tauri z tym samym silnikiem; DOCX, ODT, PDF, TXT, MD; anonimizacja i pseudonimizacja z mapą (opcjonalnie szyfrowaną) i przywracaniem; profile standardowy i ścisły oraz ustawienie „Do czatu AI”; bramka szczątkowa blokuje pobranie i kopiowanie. Testy: 290 jednostkowych i korpusowych (Vitest), 35 w przeglądarce (Playwright + axe), 2 w Rust. Korpus: wszystkie kategorie i nowe typy powyżej progów w obu przebiegach.
+Działa: strona (6 podstron); DOCX, ODT, PDF, TXT, MD; anonimizacja i pseudonimizacja z mapą (opcjonalnie szyfrowaną) i przywracaniem; profile standardowy i ścisły oraz ustawienie „Do czatu AI”; bramka szczątkowa blokuje pobranie i kopiowanie. Testy: 290 jednostkowych i korpusowych (Vitest), testy w przeglądarce (Playwright + axe). Korpus: wszystkie kategorie i nowe typy powyżej progów w obu przebiegach.
 
 ## Znane ograniczenia
 
@@ -48,8 +49,6 @@ Działa: strona (7 podstron) i program Tauri z tym samym silnikiem; DOCX, ODT, P
 - Ostrzeżenie o poufności opiera się na słowach kluczowych. Nie rozumie treści i nie zastępuje oceny, czy dokument wolno przekazać.
 - Bramka sprawdza nazwę pliku dokładnym dopasowaniem; wersja bez polskich znaków („Nowa_Wies”) jest zamieniana przy podmianie, ale bramka jej osobno nie szuka.
 - Nazwa firmy z „sp. z o.o.” na końcu zdania zabiera kropkę kończącą zdanie.
-- Program na komputer nie ma podpisu cyfrowego (SmartScreen, Gatekeeper ostrzegą).
-- Instalatory Windows i macOS nie były uruchamiane ręcznie; GitHub Actions zbudował wszystkie pakiety v0.1.0, lokalnie sprawdzono tylko `.deb`.
 - Atestacja pochodzenia (`gh attestation verify`) działa tylko dla publicznego repozytorium; dla prywatnego GitHub jej nie zapisuje, więc krok jest wtedy pomijany.
 
 ## Decyzje (ADR)
@@ -62,14 +61,14 @@ Działa: strona (7 podstron) i program Tauri z tym samym silnikiem; DOCX, ODT, P
 - 0006 Silnik i formaty w jednym Web Workerze
 - 0007 „Do czatu AI” jako zestaw opcji, nie trzeci profil
 - 0008 Plik listy własnej
+- 0009 Tylko strona, bez programu na komputer
 
 ## Do zrobienia
 
 1. Token dla release-please: sekret `RELEASE_PLEASE_TOKEN` (fine-grained, Contents i Pull requests „Read and write”). Bez niego PR wydania otwarty przez `GITHUB_TOKEN` nie uruchamia CI.
-2. Ochrona gałęzi `main`: wymagany PR i statusy CI (commitlint, pr-title, check, e2e, desktop).
+2. Ochrona gałęzi `main`: wymagany PR i statusy CI (commitlint, pr-title, check, e2e).
 3. Hosting strony: wariant z `deploy/README.md` i jego sekrety.
 4. Polityka prywatności: dane administratora, hosting i data w `apps/web/src/content/pl/prywatnosc.md`.
 5. Pełne słowniki: import z `DATA_SOURCES.md`, sprawdzenie licencji i zatwierdzenie `data/full/`.
-6. Podpis kodu instalatorów (SignPath Foundation, Azure Trusted Signing albo certyfikat OV).
-7. Kolory: porównanie wartości z `packages/ui/src/theme/tokens.css` z drukowanym wzornikiem.
-8. Domena: rekord A/AAAA na VPS albo CNAME na Cloudflare Pages; domena w `deploy/Caddyfile`.
+6. Kolory: porównanie wartości z `packages/ui/src/theme/tokens.css` z drukowanym wzornikiem.
+7. Domena: rekord A/AAAA na VPS albo CNAME na Cloudflare Pages; domena w `deploy/Caddyfile`.

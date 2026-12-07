@@ -12,7 +12,7 @@ Decyzje „Ukryj wszędzie” i „To nie są dane osobowe” działały tylko w
 - Z hasłem plik ma tę samą kopertę co zaszyfrowana mapa: PBKDF2-SHA256 (600 000 iteracji) i AES-256-GCM (`encryptJson`/`decryptJson` w `packages/core/src/map.ts`). Pole `format` odróżnia listę od mapy, więc żadnego z nich nie da się wczytać w miejsce drugiego.
 - Lista żyje w pamięci karty. „Wczytaj listę” czyta plik przez `<input type="file">`, „Zapisz listę” zapisuje listę razem z decyzjami z bieżącej sesji przez `platform.save`. „Wyczyść wszystko” usuwa listę z pamięci.
 - Silnik dostaje listę jako decyzje, przed decyzjami z sesji. „Ukryj” dla osoby obejmuje formy odmiany imienia i nazwiska, dla miejscowości formy ze słownika.
-- Program Tauri używa istniejących uprawnień: okno „Zapisz jako” (`dialog:allow-save` + `fs:allow-write-file` na wybranej ścieżce). Pole `<input type="file">` w WebView nie potrzebuje `fs`. Nie dodajemy uprawnień ani sieci.
+- (Do 2026-12-07, ADR 0009) Program Tauri używał istniejących uprawnień: okno „Zapisz jako” (`dialog:allow-save` + `fs:allow-write-file` na wybranej ścieżce). Pole `<input type="file">` w WebView nie potrzebuje `fs`. Nie dodajemy uprawnień ani sieci.
 
 ## Konsekwencje
 

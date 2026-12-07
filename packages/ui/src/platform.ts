@@ -11,23 +11,13 @@ export interface InputFile {
   name: string;
   size: number;
   bytes: ArrayBuffer;
-  /** Full path on disk (desktop only), used to save results next to the original. */
-  path?: string;
 }
 
-/** What differs between the web page and the desktop app. */
+/** Environment the tool runs in: file limits and how results are saved. */
 export interface Platform {
-  kind: 'web' | 'desktop';
   limits: Limits;
   /** Saves or downloads a file. Returns a user-facing name of where it went. */
-  save(file: SavedFile, source?: InputFile): Promise<string | undefined>;
-  /** Desktop: pick a folder and return the supported files in it. */
-  pickFolder?(): Promise<InputFile[]>;
-  /** Desktop: open file dialog (drag and drop gives no paths in WebView). */
-  pickFiles?(): Promise<InputFile[]>;
-  /** Desktop: save each result next to its original. */
-  saveNextToOriginal?(files: Array<{ file: SavedFile; source: InputFile }>): Promise<number>;
-  openReleases?(): Promise<void>;
+  save(file: SavedFile): Promise<string | undefined>;
 }
 
 export function download(file: SavedFile): void {
@@ -44,7 +34,6 @@ export function download(file: SavedFile): void {
 }
 
 export const webPlatform: Platform = {
-  kind: 'web',
   limits: BROWSER_LIMITS,
   async save(file) {
     download(file);

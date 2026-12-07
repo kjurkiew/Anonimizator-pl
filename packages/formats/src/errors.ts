@@ -13,7 +13,7 @@ export class FormatError extends Error {
 }
 
 export interface Limits {
-  /** Maximum input size in bytes. Infinity in the desktop app. */
+  /** Maximum input size in bytes. */
   maxFileBytes: number;
   /** Maximum total uncompressed size of a ZIP container. */
   maxUnzippedBytes: number;
@@ -27,8 +27,6 @@ export const BROWSER_LIMITS: Limits = {
   maxZipEntries: 5000,
   maxCompressionRatio: 100,
 };
-
-export const DESKTOP_LIMITS: Limits = { ...BROWSER_LIMITS, maxFileBytes: Number.POSITIVE_INFINITY };
 
 export function checkSize(bytes: Uint8Array, limits: Limits): void {
   if (bytes.byteLength > limits.maxFileBytes) {

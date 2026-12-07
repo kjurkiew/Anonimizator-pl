@@ -16,6 +16,9 @@ anonimizator.example.pl {
 		-Server
 	}
 
+	# The download page was removed with the desktop app.
+	redir /pobierz* / permanent
+
 	@assets path /assets/*
 	header @assets Cache-Control "public, max-age=31536000, immutable"
 

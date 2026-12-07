@@ -2,7 +2,6 @@ pnpm-lock.yaml
 dist
 node_modules
 packages/dictionaries/src/generated
-apps/desktop/src-tauri
 docs/CONTENT.md
 apps/web/src/content
 *.md

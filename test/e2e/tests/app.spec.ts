@@ -184,3 +184,39 @@ test('PDF can be downloaded as an image-only PDF with black boxes', async ({ pag
   expect(out.toString('latin1')).toContain('/DCTDecode');
   expect(g.problems).toEqual([]);
 });
+
+test('download button is on screen right after upload, without "Znajdź dane"', async ({ page }) => {
+  for (const size of [
+    { width: 1280, height: 800 },
+    { width: 375, height: 700 },
+  ]) {
+    await page.setViewportSize(size);
+    await page.goto('/app/');
+    await waitReady(page);
+    await page
+      .getByTestId('file-input')
+      .setInputFiles({ name: 'szybki.txt', mimeType: 'text/plain', buffer: Buffer.from(SAMPLE) });
+    const download = page.getByRole('button', { name: 'Pobierz wynik' });
+    await expect(download).toBeEnabled();
+    await expect(download).toBeInViewport();
+
+    // It stays in view while the reader scrolls down through the review.
+    await page.getByRole('heading', { name: 'Podgląd wyniku' }).scrollIntoViewIfNeeded();
+    await expect(download).toBeInViewport();
+    const [dl] = await Promise.all([page.waitForEvent('download'), download.click()]);
+    expect(dl.suggestedFilename()).toBe('szybki.anon.txt');
+  }
+});
+
+test('changing a setting updates the result on its own', async ({ page }) => {
+  await page.goto('/app/');
+  await waitReady(page);
+  await page
+    .getByTestId('file-input')
+    .setInputFiles({ name: 'u.txt', mimeType: 'text/plain', buffer: Buffer.from(SAMPLE) });
+  const output = page.getByTestId('output');
+  await expect(output).toContainText('[OSOBA_1]');
+  await page.getByRole('radio', { name: 'Czarny pasek' }).check();
+  await expect(output).not.toContainText('[OSOBA_1]');
+  await expect(output).toContainText('█');
+});

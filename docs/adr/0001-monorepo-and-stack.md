@@ -1,5 +1,7 @@
 # 0001. Monorepo pnpm, TypeScript, Svelte 5, Tauri 2
 
+> Program Tauri usunięty 2026-12-07, zobacz [ADR 0009](0009-web-only.md). Reszta decyzji obowiązuje.
+
 Status: przyjęta
 
 ## Kontekst

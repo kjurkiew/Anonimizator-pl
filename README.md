@@ -6,10 +6,10 @@
   <img src="docs/assets/banner-light.svg" alt="Anonimizator: przykład tekstu, w którym imię i nazwisko, PESEL i telefon zamieniono na znaczniki, a adres zakryto paskiem">
 </picture>
 
-<p>Anonimizator zamienia nazwiska, numery PESEL, NIP, adresy i numery kont w dokumentach na znaczniki, zanim wyślesz je do czatu AI. Działa w przeglądarce albo jako program na komputer, bez serwera i bez modeli językowych.</p>
+<p>Anonimizator zamienia nazwiska, numery PESEL, NIP, adresy i numery kont w dokumentach na znaczniki, zanim wyślesz je do czatu AI. Działa w przeglądarce, bez instalacji, bez serwera i bez modeli językowych.</p>
 
 [![CI](https://img.shields.io/github/actions/workflow/status/kjurkiew/Anonimizator-pl/ci.yml?branch=main&style=flat-square&label=CI)](https://github.com/kjurkiew/Anonimizator-pl/actions/workflows/ci.yml)
-[![Wersja](https://img.shields.io/github/package-json/v/kjurkiew/Anonimizator-pl?style=flat-square&label=wersja)](https://github.com/kjurkiew/Anonimizator-pl/releases)
+[![Wersja](https://img.shields.io/github/package-json/v/kjurkiew/Anonimizator-pl?style=flat-square&label=wersja)](CHANGELOG.md)
 [![Licencja](https://img.shields.io/github/license/kjurkiew/Anonimizator-pl?style=flat-square&label=licencja)](LICENSE)
 [![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6?style=flat-square&logo=typescript&logoColor=white)](tsconfig.base.json)
 [![Node](https://img.shields.io/badge/Node-22-5fa04e?style=flat-square&logo=nodedotjs&logoColor=white)](.nvmrc)
@@ -22,7 +22,7 @@
 ## Demo
 
 <p align="center">
-  <img src="docs/assets/demo.gif" alt="Nagranie ekranu: wgranie pliku pozew.txt, przycisk Znajdź dane, podgląd z podświetlonymi trafieniami i panelem bytów, menu trafienia Kowalskiego jako OSOBA_1, pobranie wyniku i plik pozew.anon.txt ze znacznikami" width="900">
+  <img src="docs/assets/demo.gif" alt="Nagranie ekranu: wgranie pliku pozew.txt, podgląd z podświetlonymi trafieniami i panelem bytów, menu trafienia Kowalskiego jako OSOBA_1, pobranie wyniku i plik pozew.anon.txt ze znacznikami" width="900">
 </p>
 
 Ten sam tekst przed i po anonimizacji. Wynik pochodzi z silnika projektu przy ustawieniach domyślnych; wszystkie dane są zmyślone.
@@ -54,8 +54,9 @@ Pozwana: [FIRMA_1] z siedzibą we [MIEJSCOWOSC_1], NIP [NIP_1], rachunek [KONTO_
 - Przetwarza pliki DOCX, ODT, PDF, TXT i MD. W DOCX i ODT zamienia tekst w miejscu, więc style, tabele i pogrubienia zostają. Czyści też nagłówki, stopki, przypisy, komentarze i metadane autora.
 - Rozpoznaje 37 typów danych. PESEL, NIP, REGON, IBAN, dowód osobisty, kartę płatniczą i VIN sprawdza sumą kontrolną. W dokumentach inwestycji budowlanych i energetycznych znajduje też numery działek, obręby, gminy, kwoty, znaki spraw, numery umów i wniosków, współrzędne i moc instalacji.
 - Odmienia nazwiska: „Kowalski”, „Kowalskiego” i „Kowalskiemu” to jedna osoba i jeden znacznik w całej paczce plików.
-- Nie używa sieci. Strona po załadowaniu ma zakaz połączeń (`connect-src 'none'`), a program Tauri nie ma uprawnień `http` ani `shell`.
+- Nie używa sieci. Strona po załadowaniu ma zakaz połączeń (`connect-src 'none'`), więc dokument nie może opuścić komputera.
 - Nie używa modeli językowych. Reguły, sumy kontrolne i słowniki dają ten sam wynik dla tego samego pliku.
+- Szuka danych od razu po wgraniu pliku, a przycisk „Pobierz wynik” pokazuje tuż pod listą plików i trzyma go na wierzchu podczas przewijania podglądu.
 - Przed pobraniem pokazuje cały tekst z podświetlonymi trafieniami. Trafienie odznaczysz kliknięciem, a pominięty fragment dodasz, zaznaczając go myszą.
 - Po podmianie przeszukuje wynik jeszcze raz. Jeśli zostało cokolwiek z oryginału, blokuje pobranie i kopiowanie, i wskazuje akapit.
 - W trybie pseudonimizacji zapisuje mapę `.mapa-pii.json`, opcjonalnie zaszyfrowaną hasłem (AES-256-GCM). Dzięki niej przywrócisz dane w odpowiedzi od AI.
@@ -134,7 +135,7 @@ Trafienia z pewnością poniżej 0,5 widać w podglądzie jako odznaczone. Włą
 
 ## Szybki start
 
-Najprościej: otwórz stronę projektu i przejdź do `/app`, albo pobierz program ze strony [Releases](https://github.com/kjurkiew/Anonimizator-pl/releases). Żeby uruchomić stronę z kodu, potrzebujesz Node 22 i pnpm 10.
+Najprościej: otwórz stronę projektu i przejdź do `/app`. Nic nie instalujesz, wystarczy aktualna przeglądarka. Żeby uruchomić stronę z kodu, potrzebujesz Node 22 i pnpm 10.
 
 ```bash
 git clone https://github.com/kjurkiew/Anonimizator-pl.git
@@ -144,7 +145,7 @@ pnpm build
 pnpm --filter @anonimizator/e2e serve
 ```
 
-Otwórz <http://localhost:4173/app/>. Gdy zobaczysz „Gotowe. Wszystko działa na tym urządzeniu”, wgraj plik i kliknij „Znajdź dane”. Serwer z ostatniego polecenia wysyła stronę z tymi samymi nagłówkami bezpieczeństwa co wersja produkcyjna ([deploy/_headers](deploy/_headers)).
+Otwórz <http://localhost:4173/app/>. Gdy zobaczysz „Gotowe. Wszystko działa na tym urządzeniu”, wgraj plik. Wyszukiwanie ruszy samo, a przycisk „Pobierz wynik” pojawi się pod listą plików. Serwer z ostatniego polecenia wysyła stronę z tymi samymi nagłówkami bezpieczeństwa co wersja produkcyjna ([deploy/_headers](deploy/_headers)).
 
 > [!TIP]
 > Sprawdź sam, że plik nie wychodzi z komputera. Po komunikacie „Gotowe” wyłącz Wi-Fi albo otwórz w przeglądarce narzędzia deweloperskie (F12) na zakładce Sieć. Anonimizacja zadziała bez internetu i nie pojawi się żadne nowe żądanie.
@@ -154,7 +155,7 @@ Otwórz <http://localhost:4173/app/>. Gdy zobaczysz „Gotowe. Wszystko działa 
 ### Dokument przed wysłaniem do AI
 
 1. Wgraj jeden albo kilka plików. Znaczniki są wspólne dla całej paczki: ta sama osoba w dwóch plikach dostaje ten sam `[OSOBA_1]`.
-2. Kliknij „Znajdź dane” i przejrzyj podgląd. Kliknięte trafienie można odznaczyć we wszystkich wystąpieniach, oznaczyć jako „To nie są dane osobowe” albo zmienić mu typ.
+2. Wyszukiwanie rusza samo po wgraniu. Przycisk „Pobierz wynik” jest od razu pod listą plików, a niżej podgląd do przejrzenia. Kliknięte trafienie można odznaczyć we wszystkich wystąpieniach, oznaczyć jako „To nie są dane osobowe” albo zmienić mu typ.
 3. Pobierz wynik. Dostajesz plik w tym samym formacie z dopiskiem `.anon`, np. `umowa.anon.docx`. Dane znalezione w nazwie pliku też są zamienione.
 4. Chcesz wkleić do czatu tylko część? Zaznacz ją w „Podglądzie wyniku” i kliknij „Kopiuj zaznaczony fragment”. Fragment też przechodzi przez bramkę.
 
@@ -174,7 +175,7 @@ gmina [MIEJSCOWOSC_1], za [KWOTA_1] rocznie; kara umowna 10%. Znak sprawy [ZNAK_
 
 Procent kary zostaje, żeby AI mogło ocenić zapis. Jeśli dokument ma oznaczenie „poufne”, „tajemnica przedsiębiorstwa” albo „NDA”, nad podglądem pojawi się ostrzeżenie z miejscami trafień. Nie blokuje pobrania: decyzję, czy dokument wolno wkleić do AI, podejmuje człowiek.
 
-Nazwy klientów, projektów i kryptonimy, których reguły nie znają, ukryj raz („Ukryj wszędzie”) i zapisz listę własną przyciskiem „Zapisz listę”. Przy następnym dokumencie wczytaj ją przed „Znajdź dane”.
+Nazwy klientów, projektów i kryptonimy, których reguły nie znają, ukryj raz („Ukryj wszędzie”) i zapisz listę własną przyciskiem „Zapisz listę”. Przy następnym dokumencie wczytaj ją w ustawieniach; wynik przeliczy się sam.
 
 ### Pseudonimizacja i przywracanie odpowiedzi
 
@@ -218,10 +219,6 @@ Z hasłem treść jest szyfrowana AES-256-GCM kluczem z PBKDF2-SHA256 (600 000 i
 
 </details>
 
-### Program na komputer
-
-Program Tauri robi to samo co strona i działa bez internetu od pierwszego uruchomienia. Przetwarza całe foldery, nie ma limitu 50 MB i zapisuje wyniki obok oryginałów. Pliki z `.anon.` w nazwie pomija, więc ponowne przetworzenie folderu nie anonimizuje wyników drugi raz.
-
 <details>
 <summary>Silnik w kodzie TypeScript (wewnątrz monorepo)</summary>
 
@@ -247,7 +244,7 @@ Odczyt i zapis plików (`extract`, `apply`) jest w `@anonimizator/formats`.
 
 ## Konfiguracja
 
-Ustawienia wybierasz na ekranie przed kliknięciem „Znajdź dane”. Domyślne wartości są pogrubione w kolumnie „Wartości”.
+Ustawienia są pod podglądem. Po każdej zmianie wynik przelicza się sam; „Znajdź dane” uruchamia wyszukiwanie ręcznie. Domyślne wartości są pogrubione w kolumnie „Wartości”.
 
 | Ustawienie | Wartości | Co zmienia |
 |---|---|---|
@@ -287,7 +284,7 @@ Inicjały dotyczą tylko osób; pozostałe typy dostają znaczniki.
 
 | Limit | Wartość |
 |---|---|
-| Rozmiar pliku w przeglądarce | 50 MB (program na komputer: bez limitu) |
+| Rozmiar pliku | 50 MB |
 | Archiwum DOCX, ODT po rozpakowaniu | 200 MB, do 5 000 wpisów, kompresja do 100:1 |
 | XML z `DOCTYPE` albo `ENTITY` | odrzucany przed parsowaniem |
 | Kodowanie TXT, MD | UTF-8, a przy błędzie Windows-1250 i ISO-8859-2; zapis w UTF-8 |
@@ -297,7 +294,7 @@ Inicjały dotyczą tylko osób; pozostałe typy dostają znaczniki.
 
 ## Jak to działa
 
-Silnik działa w Web Workerze, w przeglądarce albo w oknie programu. Adapter formatu dzieli dokument na segmenty, zwykle akapity. Silnik szuka w nich danych, łączy trafienia w byty i podmienia je. Adapter wpisuje wynik z powrotem do oryginalnego pliku.
+Silnik działa w przeglądarce, w Web Workerze. Adapter formatu dzieli dokument na segmenty, zwykle akapity. Silnik szuka w nich danych, łączy trafienia w byty i podmienia je. Adapter wpisuje wynik z powrotem do oryginalnego pliku.
 
 ```mermaid
 flowchart TD
@@ -338,12 +335,12 @@ Szczegóły, w tym reguły odmiany i decyzje projektowe, są w [docs/ARCHITECTUR
 
 ## Rozwój i testy
 
-Wymagania: Node 22 (`.nvmrc`) i pnpm 10. Do programu na komputer także Rust i biblioteki Tauri 2 dla twojego systemu.
+Wymagania: Node 22 (`.nvmrc`) i pnpm 10.
 
 ```bash
 pnpm install       # zależności i hooki lefthook (commitlint, prettier, lint-copy)
 pnpm lint          # ESLint i Prettier
-pnpm lint:copy     # zakazane słowa w tekstach strony i programu
+pnpm lint:copy     # zakazane słowa w tekstach strony
 pnpm typecheck
 pnpm test          # Vitest: testy jednostkowe i korpus
 pnpm corpus        # metryki wykrywania (dwa przebiegi); progi w test/corpus/src/evaluate.ts
@@ -357,7 +354,6 @@ pnpm e2e           # Playwright i axe-core
 ```bash
 pnpm --filter @anonimizator/web dev                         # strona w trybie deweloperskim (Vite)
 pnpm --filter @anonimizator/e2e exec playwright install chromium   # przeglądarka do testów e2e
-pnpm --filter @anonimizator/desktop tauri build             # instalator dla bieżącego systemu
 pnpm --filter @anonimizator/e2e demo                        # nagrywa docs/assets/demo.gif (po pnpm build; wymaga Pythona z Pillow)
 ```
 
@@ -368,9 +364,8 @@ pnpm --filter @anonimizator/e2e demo                        # nagrywa docs/asset
 | `packages/core` | wykrywanie, odmiana, łączenie, podmiana, bramka, mapa |
 | `packages/formats` | DOCX, ODT, PDF, TXT, MD i limity bezpieczeństwa |
 | `packages/dictionaries` | słowniki imion, nazwisk, miejscowości i ulic |
-| `packages/ui` | interfejs Svelte 5 wspólny dla strony i programu |
+| `packages/ui` | interfejs Svelte 5 |
 | `apps/web` | strona statyczna |
-| `apps/desktop` | program Tauri 2 |
 | `test/corpus`, `test/e2e` | korpus syntetyczny z metrykami i testy w przeglądarce |
 | `deploy` | konfiguracja serwera i nagłówków |
 | `docs` | architektura, wygląd, styl tekstów, decyzje (ADR), stan prac |

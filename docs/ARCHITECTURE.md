@@ -1,21 +1,20 @@
 # Architektura
 
-Anonimizator to jeden silnik TypeScript i dwie powłoki: statyczna strona (`apps/web`) i program Tauri (`apps/desktop`). Treść dokumentu krąży tylko między plikiem a silnikiem na komputerze użytkownika. Serwer i GitHub dostarczają wyłącznie kod.
+Anonimizator to silnik TypeScript i statyczna strona (`apps/web`), w której działa. Nie ma programu do zainstalowania ([ADR 0009](adr/0009-web-only.md)). Treść dokumentu krąży tylko między plikiem a silnikiem na komputerze użytkownika. Serwer i GitHub dostarczają wyłącznie kod.
 
 ## Pakiety
 
 | Katalog | Odpowiedzialność | Gdzie działa |
 |---|---|---|
-| `packages/core` | normalizacja, tokenizacja, detektory, odmiana, łączenie bytów, propagacja, podmiana, bramka, mapa, przywracanie | Web Worker w przeglądarce i w oknie programu |
+| `packages/core` | normalizacja, tokenizacja, detektory, odmiana, łączenie bytów, propagacja, podmiana, bramka, mapa, przywracanie | Web Worker w przeglądarce |
 | `packages/formats` | odczyt i zapis DOCX, ODT, PDF, TXT, MD, limity bezpieczeństwa | jak wyżej |
 | `packages/dictionaries` | słowniki imion, nazwisk, miejscowości i ulic jako moduły JS (gzip + base64) | build; wynik ładowany przez `import()` |
-| `packages/ui` | komponenty Svelte 5, `tokens.css`, teksty `i18n/pl.json`, worker silnika | strona i program |
+| `packages/ui` | komponenty Svelte 5, `tokens.css`, teksty `i18n/pl.json`, worker silnika | strona |
 | `apps/web` | podstrony statyczne, ekran `/app`, `/przywroc`, nagłówki bezpieczeństwa | dowolny serwer plików |
-| `apps/desktop` | okno Tauri 2, wybór plików i folderów, zapis obok oryginału | Windows, macOS, Linux |
 | `test/corpus` | generator syntetycznego korpusu z `.gold.json`, metryki i progi | Node, CI |
 | `test/e2e` | Playwright + axe-core | CI |
 
-Zależności płyną w jedną stronę: `dictionaries` ← `core` ← `formats` ← `ui` ← `apps/*`. Silnik nie zna DOM, Node'a ani sieci.
+Zależności płyną w jedną stronę: `dictionaries` ← `core` ← `formats` ← `ui` ← `apps/web`. Silnik nie zna DOM, Node'a ani sieci.
 
 ## Potok silnika
 
@@ -106,11 +105,11 @@ Adapter ma dwie funkcje: `extract(bytes) → DocumentModel` i `apply(bytes, resu
 - **TXT, MD**: UTF-8, przy błędzie Windows-1250, potem ISO-8859-2. Zapis w UTF-8.
 - **PDF**: pdf.js w tym samym workerze (bez zagnieżdżonego workera), `isEvalSupported: false`, bez skryptów. Wynik jako TXT, DOCX albo PDF z obrazów stron z czarnymi prostokątami (canvas + pdf-lib).
 
-Limity: 50 MB na plik w przeglądarce, ZIP do 200 MB po rozpakowaniu, 5 000 wpisów, kompresja do 100:1. XML z `DOCTYPE` lub `ENTITY` odrzucamy przed parsowaniem.
+Limity: 50 MB na plik, ZIP do 200 MB po rozpakowaniu, 5 000 wpisów, kompresja do 100:1. XML z `DOCTYPE` lub `ENTITY` odrzucamy przed parsowaniem.
 
-## Strona i program
+## Strona
 
-Strona to Vite + Svelte 5, wiele punktów wejścia (`/`, `/app/`, `/przywroc/`, `/pobierz/`, `/jak-to-dziala/`, `/prywatnosc/`, `404.html`). Podstrony informacyjne powstają w czasie budowania z `apps/web/src/content/pl/*.md`. Ekran `/app` po otwarciu ładuje worker silnika, słowniki i moduły formatów, a dopiero potem pokazuje „Gotowe”.
+Strona to Vite + Svelte 5, wiele punktów wejścia (`/`, `/app/`, `/przywroc/`, `/jak-to-dziala/`, `/prywatnosc/`, `404.html`). Podstrony informacyjne powstają w czasie budowania z `apps/web/src/content/pl/*.md`. Ekran `/app` po otwarciu ładuje worker silnika, słowniki i moduły formatów, a dopiero potem pokazuje „Gotowe”. Po wgraniu pliku wyszukiwanie rusza samo; blok „Pobierz wynik” stoi zaraz pod listą plików, a jego przyciski zostają przyklejone u góry ekranu podczas przeglądania podglądu. Zmiana ustawienia przelicza wynik. Stary adres `/pobierz/` przekierowuje na stronę główną (`deploy/_redirects`, `deploy/Caddyfile`).
 
 CSP (nagłówek i `<meta>`):
 
@@ -119,8 +118,6 @@ default-src 'none'; script-src 'self'; worker-src 'self'; style-src 'self'; img-
 font-src 'self'; manifest-src 'self'; connect-src 'none'; form-action 'none'; frame-ancestors 'none';
 base-uri 'none'; object-src 'none'; upgrade-insecure-requests
 ```
-
-Program Tauri 2 używa tego samego interfejsu. Rust otwiera okna, pliki i foldery. Uprawnienia: `dialog`, `fs` zawężony do wybranych ścieżek, `opener` z listą dozwolonych adresów. Bez `http`, `shell`, `updater` i lokalnego serwera.
 
 ## Decyzje
 

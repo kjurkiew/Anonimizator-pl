@@ -8,7 +8,7 @@ tesseract.js wczytuje rdzeń WASM i dane języka przez `fetch` i potrzebuje `'wa
 
 ## Decyzja
 
-W wersji 1.0 strony bez warstwy tekstu dają ostrzeżenie „skan” i są pomijane. `packages/formats` ma interfejs `OcrProvider`; domyślna implementacja nic nie robi. OCR pojawi się najpierw w programie na komputer, gdzie dane języka mogą leżeć w zasobach aplikacji. W przeglądarce dopiero wtedy, gdy da się go uruchomić bez luzowania CSP (np. dane `pol` jako moduł JS i rdzeń bez WASM).
+W wersji 1.0 strony bez warstwy tekstu dają ostrzeżenie „skan” i są pomijane. `packages/formats` ma interfejs `OcrProvider`; domyślna implementacja nic nie robi. OCR pojawi się w przeglądarce dopiero wtedy, gdy da się go uruchomić bez luzowania CSP (np. dane `pol` jako moduł JS i rdzeń bez WASM).
 
 ## Konsekwencje
 

@@ -8,32 +8,15 @@ permissions:
   contents: write
   pull-requests: write
 
+# The web site is deployed by deploy-web.yml on every push to main; there are no installers to build.
 jobs:
   release-please:
     runs-on: ubuntu-latest
-    outputs:
-      release_created: ${{ steps.rp.outputs.release_created }}
-      tag_name: ${{ steps.rp.outputs.tag_name }}
     steps:
       - uses: googleapis/release-please-action@v5
-        id: rp
         with:
           # A PR opened with GITHUB_TOKEN does not start CI, so required checks would never run on it.
           # Add a fine-grained token (contents + pull requests: write) as RELEASE_PLEASE_TOKEN to fix that.
           token: ${{ secrets.RELEASE_PLEASE_TOKEN || secrets.GITHUB_TOKEN }}
           config-file: release-please-config.json
           manifest-file: .release-please-manifest.json
-
-  # Releases created with GITHUB_TOKEN do not trigger other workflows, so the builds are called here.
-  # The web site is deployed by deploy-web.yml on every push to main.
-  desktop:
-    needs: release-please
-    if: needs.release-please.outputs.release_created == 'true'
-    uses: ./.github/workflows/desktop-release.yml
-    with:
-      tag: ${{ needs.release-please.outputs.tag_name }}
-    permissions:
-      contents: write
-      id-token: write
-      attestations: write
-    secrets: inherit
