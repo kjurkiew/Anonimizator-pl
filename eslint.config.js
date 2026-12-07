@@ -9,7 +9,6 @@ export default tseslint.config(
       '**/dist/**',
       '**/node_modules/**',
       '**/generated/**',
-      'apps/desktop/src-tauri/**',
       'coverage/**',
       'test-results/**',
       'playwright-report/**',

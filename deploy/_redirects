@@ -1,0 +1,3 @@
+# Cloudflare Pages / Netlify redirects. The download page was removed with the desktop app.
+/pobierz  /  301
+/pobierz/  /  301

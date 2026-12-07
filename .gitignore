@@ -7,8 +7,6 @@ coverage/
 test-results/
 playwright-report/
 test/e2e/__screenshots__/actual/
-apps/desktop/src-tauri/target/
-apps/desktop/src-tauri/gen/
 test/corpus/out/
 test/private/
 *.mapa-pii.json

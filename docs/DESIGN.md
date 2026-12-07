@@ -58,7 +58,7 @@ Fonty: woff2, podzbiór latin + latin-ext, `font-display: swap`, z tego samego s
 
 ## Strona główna
 
-Nagłówek: pasek zaczernienia i marka tekstowa „Anonimizator” (Source Serif), linki „Jak to działa”, „Pobierz”, „Kod na GitHubie”, przycisk „Otwórz narzędzie” (poza ekranem `/app`). Hero: po lewej H1, lead, przycisk główny i drugi obrysowany, notka; po prawej trzy przylegające pola seiji, matsuba, sora z trzywierszowymi podpisami. Dalej siedem sekcji i stopka.
+Nagłówek: pasek zaczernienia i marka tekstowa „Anonimizator” (Source Serif), linki „Jak to działa”, „Kod na GitHubie”, przycisk „Otwórz narzędzie” (poza ekranem `/app`). Hero: po lewej H1, lead, przycisk główny i drugi obrysowany, notka; po prawej trzy przylegające pola seiji, matsuba, sora z trzywierszowymi podpisami. Dalej sześć sekcji i stopka.
 
 ## Ekran `/app`
 

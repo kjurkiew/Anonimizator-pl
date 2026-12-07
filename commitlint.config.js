@@ -27,7 +27,6 @@ export default {
         'dicts',
         'ui',
         'web',
-        'desktop',
         // release-please: "chore(main): release x.y.z"; dependabot: "build(deps)", "build(deps-dev)".
         'main',
         'deps-dev',

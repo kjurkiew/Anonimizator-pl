@@ -50,13 +50,7 @@
   ],
   "packages": {
     ".": {
-      "package-name": "anonimizator-pl",
-      "extra-files": [
-        {
-          "type": "generic",
-          "path": "apps/desktop/src-tauri/Cargo.toml"
-        }
-      ]
+      "package-name": "anonimizator-pl"
     }
   }
 }

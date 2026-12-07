@@ -29,8 +29,7 @@ Imiona i nazwiska pochodzą z publicznych wykazów rejestru PESEL w portalu dane
 | packages/core | wykrywanie i podmiana danych |
 | packages/formats | odczyt i zapis plików |
 | apps/web | ta strona |
-| apps/desktop | program na komputer |
-| .github/workflows | jak powstaje instalator |
+| .github/workflows | jak strona jest testowana i publikowana |
 
 ## Kolory
 

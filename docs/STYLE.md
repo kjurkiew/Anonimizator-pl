@@ -1,6 +1,6 @@
 # Przewodnik stylu tekstów
 
-Te reguły obowiązują we wszystkich tekstach strony, programu i dokumentacji dla użytkownika.
+Te reguły obowiązują we wszystkich tekstach strony i dokumentacji dla użytkownika.
 
 1. Pierwsze zdanie mówi, co się dzieje albo co zrobić. Bez wstępów.
 2. Liczby, nazwy i metody zamiast przymiotników: „do 50 MB”, „suma kontrolna”, a nie „szybko i bezpiecznie”.

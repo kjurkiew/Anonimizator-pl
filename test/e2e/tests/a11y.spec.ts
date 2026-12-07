@@ -2,15 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { guard, SAMPLE, waitReady } from './helpers';
 
-const PAGES = [
-  '/',
-  '/app/',
-  '/przywroc/',
-  '/pobierz/',
-  '/jak-to-dziala/',
-  '/prywatnosc/',
-  '/nie-ma-takiej/',
-];
+const PAGES = ['/', '/app/', '/przywroc/', '/jak-to-dziala/', '/prywatnosc/', '/nie-ma-takiej/'];
 
 for (const scheme of ['light', 'dark'] as const) {
   for (const path of PAGES) {
@@ -38,7 +30,7 @@ for (const scheme of ['light', 'dark'] as const) {
 }
 
 for (const width of [375, 768, 1280]) {
-  for (const path of ['/', '/app/', '/pobierz/']) {
+  for (const path of ['/', '/app/', '/jak-to-dziala/']) {
     test(`layout ${width}px: ${path}`, async ({ page }, info) => {
       await page.setViewportSize({ width, height: 900 });
       await page.goto(path);

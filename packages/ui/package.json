@@ -2,7 +2,7 @@
   "name": "@anonimizator/ui",
   "version": "0.1.0",
   "private": true,
-  "description": "Svelte interface shared by the web page and the desktop app.",
+  "description": "Svelte interface of the web page.",
   "license": "Apache-2.0",
   "type": "module",
   "svelte": "./src/index.ts",

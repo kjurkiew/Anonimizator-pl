@@ -78,7 +78,9 @@
   let pdfOutput: 'txt' | 'docx' | 'pdf' = $state('txt');
 
   let fileInput: HTMLInputElement | undefined = $state();
-  let reviewHeading: HTMLHeadingElement | undefined = $state();
+  let exportHeading: HTMLHeadingElement | undefined = $state();
+  // A settings change while a search is running is applied right after it.
+  let rerun = false;
 
   // Phones and tablets cannot drag files, so the picker is the main action there.
   const touch =
@@ -121,11 +123,7 @@
     document.addEventListener('selectionchange', onSelectionChange);
     client
       .call({ type: 'init' })
-      .then(() =>
-        platform.kind === 'web'
-          ? import('@anonimizator/formats/redact').then(() => undefined)
-          : undefined,
-      )
+      .then(() => import('@anonimizator/formats/redact'))
       .then(() => (status = 'ready'))
       .catch(() => (status = 'failed'));
     return () => document.removeEventListener('selectionchange', onSelectionChange);
@@ -154,15 +152,12 @@
     };
   }
 
-  async function addFiles(list: FileList | File[] | InputFile[]) {
+  async function addFiles(list: FileList | File[]) {
     error = '';
     notice = '';
     const added: InputFile[] = [];
-    for (const f of Array.from(list as ArrayLike<File | InputFile>)) {
-      if (f instanceof Blob)
-        added.push({ id: newId(), name: f.name, size: f.size, bytes: await f.arrayBuffer() });
-      else added.push(f);
-    }
+    for (const f of Array.from(list))
+      added.push({ id: newId(), name: f.name, size: f.size, bytes: await f.arrayBuffer() });
     // Size check before sending anything to the worker.
     const ok: InputFile[] = [];
     for (const f of added) {
@@ -184,6 +179,8 @@
       files: ok.map((f) => ({ id: f.id, name: f.name, bytes: f.bytes.slice(0) })),
     });
     result = undefined;
+    // Search right away with the current settings, so the download button shows up at once.
+    if (status === 'ready') await find(true);
   }
 
   async function removeFile(id: string) {
@@ -191,29 +188,46 @@
     outcomes = outcomes.filter((o) => o.id !== id);
     await client.call({ type: 'remove', id });
     result = undefined;
+    if (files.length && status === 'ready') await find();
   }
 
-  async function find() {
+  async function find(reveal = false) {
+    if (busy) {
+      rerun = true;
+      return;
+    }
     error = '';
     notice = '';
     busy = 'reading';
     try {
-      const r = await client.call({ type: 'read', settings: readSettings() });
-      const tooLarge = outcomes.filter((o) => 'error' in o && o.error.code === 'tooLarge');
-      outcomes = [...tooLarge, ...r.outcomes];
-      busy = 'searching';
-      await run();
-      if (result?.report.totalHits) {
-        // On a narrow screen the results start far below the button: take the reader there.
+      do {
+        rerun = false;
+        busy = 'reading';
+        const r = await client.call({ type: 'read', settings: readSettings() });
+        const tooLarge = outcomes.filter((o) => 'error' in o && o.error.code === 'tooLarge');
+        outcomes = [...tooLarge, ...r.outcomes];
+        busy = 'searching';
+        await run();
+      } while (rerun);
+      if (reveal && result) {
+        // On a narrow screen the download button may start below the fold: bring it into view.
         await tick();
-        reviewHeading?.focus({ preventScroll: true });
-        reviewHeading?.scrollIntoView({ block: 'start', behavior: 'smooth' });
+        exportHeading?.focus({ preventScroll: true });
+        const top = exportHeading?.getBoundingClientRect().top ?? 0;
+        if (top > window.innerHeight * 0.6)
+          exportHeading?.scrollIntoView({ block: 'start', behavior: 'smooth' });
       }
     } catch (e) {
       error = messageFor(e);
     } finally {
       busy = '';
     }
+  }
+
+  /** Applies a changed setting to the result already on screen. */
+  function onSettingsChange(e: Event) {
+    if (!result || (e.target as Element).closest('.custom-list, .no-rerun')) return;
+    void find();
   }
 
   async function run() {
@@ -321,7 +335,6 @@
     if (blocked || !result) return;
     error = '';
     try {
-      const sources = ids.map((id) => files.find((f) => f.id === id)!);
       const outputs = [];
       for (const id of ids) {
         const isPdf = outcomes.some((o) => o.id === id && 'format' in o && o.format === 'pdf');
@@ -332,15 +345,8 @@
         );
       }
       downloaded = true;
-      if (platform.saveNextToOriginal && sources.every((s) => s.path)) {
-        const n = await platform.saveNextToOriginal(
-          outputs.map((file, i) => ({ file, source: sources[i]! })),
-        );
-        notice = t('desktop.savedAll', { n, files: pluralize('desktop.filesWord', n) });
-        return;
-      }
       if (outputs.length === 1) {
-        const where = await platform.save(outputs[0]!, sources[0]);
+        const where = await platform.save(outputs[0]!);
         if (where) notice = t('step4.saved', { name: where });
       } else {
         const z = await client.call({
@@ -474,16 +480,8 @@
     if (ev.dataTransfer?.files.length) void addFiles(ev.dataTransfer.files);
   }
 
-  async function pick() {
-    if (platform.pickFiles) {
-      const list = await platform.pickFiles();
-      if (list.length) await addFiles(list);
-    } else fileInput?.click();
-  }
-
-  async function pickFolder() {
-    const list = (await platform.pickFolder?.()) ?? [];
-    if (list.length) await addFiles(list);
+  function pick() {
+    fileInput?.click();
   }
 
   function formatSize(n: number): string {
@@ -546,20 +544,8 @@
         >
           {touch ? t('step1.pick') : t('step1.or')}
         </button>
-        {#if platform.pickFolder}
-          <button
-            type="button"
-            class="button secondary"
-            onclick={pickFolder}
-            disabled={status !== 'ready'}
-          >
-            {t('step1.pickFolder')}
-          </button>
-        {/if}
       </p>
-      <p class="small muted">
-        {platform.kind === 'desktop' ? t('step1.hintDesktop') : t('step1.hint')}
-      </p>
+      <p class="small muted">{t('step1.hint')}</p>
       <input
         bind:this={fileInput}
         class="visually-hidden"
@@ -622,10 +608,163 @@
     {/if}
   </section>
 
+  {#if notice}<p class="msg info" role="status">{notice}</p>{/if}
+  {#if error}<p class="msg error" role="alert">{error}</p>{/if}
+
+  {#if result}
+    <div class="results">
+      <section class="block export" class:blocked aria-labelledby="h-export">
+        <h2 id="h-export" tabindex="-1" bind:this={exportHeading}>{t('step4.title')}</h2>
+        {#if blocked}
+          <ul class="gate" role="alert">
+            {#each leaks.slice(0, 5) as l, i (i)}<li>{leakText(l)}</li>{/each}
+          </ul>
+        {:else}
+          <p class="ok">{t('step4.gateOk')}</p>
+        {/if}
+        {#if confidential.length}<p class="msg warn">{t('confidential.reminder')}</p>{/if}
+        <p class="small muted" data-testid="output-name">
+          {t('step4.fileName', { name: result.documents[docIndex]!.outputName })}
+        </p>
+      </section>
+      <div class="export-row" role="group" aria-labelledby="h-export">
+        <button
+          type="button"
+          class="button"
+          onclick={downloadResult}
+          disabled={blocked || !!busy}
+          aria-disabled={blocked || !!busy}
+        >
+          {t('step4.download')}
+        </button>
+        <button
+          type="button"
+          class="button secondary"
+          onclick={copyText}
+          disabled={blocked || !!busy}
+          aria-disabled={blocked || !!busy}
+        >
+          {t('step4.copy')}
+        </button>
+      </div>
+      {#if mode === 'pseudonymize' && result.map}
+        <div class="map">
+          <label>
+            <span>{t('step4.password')}</span>
+            <input type="password" autocomplete="new-password" bind:value={password} />
+          </label>
+          <button type="button" class="button secondary" onclick={downloadMap}>
+            {t('step4.downloadMap')}
+          </button>
+          <p class="small muted">{t('step4.mapWarning')}</p>
+        </div>
+      {/if}
+      <section class="block" aria-labelledby="h-review">
+        <h2 id="h-review">{t('step3.title')}</h2>
+        <p class="muted">{t('step3.help')}</p>
+        {#if confidential.length}
+          <div class="msg warn confidential" role="status" data-testid="confidential">
+            <p>{t('confidential.text')}</p>
+            <p>
+              {t('confidential.count', {
+                n: confidential.length,
+                marks: pluralize('confidential.marks', confidential.length),
+              })}
+            </p>
+            <ul>
+              {#each confidential.slice(0, 5) as m, i (i)}
+                <li>
+                  {m.paragraph === 0
+                    ? t('confidential.placeName', { doc: m.doc, text: m.text })
+                    : t('confidential.place', { doc: m.doc, p: m.paragraph, text: m.text })}
+                </li>
+              {/each}
+              {#if confidential.length > 5}<li>
+                  {t('confidential.more', { n: confidential.length - 5 })}
+                </li>{/if}
+            </ul>
+          </div>
+        {/if}
+        {#if result.documents.length > 1}
+          <div class="tabs" role="tablist">
+            {#each result.documents as d, i (i)}
+              <button
+                type="button"
+                role="tab"
+                aria-selected={i === docIndex}
+                class:active={i === docIndex}
+                onclick={() => (docIndex = i)}
+              >
+                {d.name}
+              </button>
+            {/each}
+          </div>
+        {/if}
+        <div class="review">
+          <div class="doc" aria-label={t('step3.document')}>
+            <Preview
+              doc={result.documents[docIndex]!}
+              entities={entityMap}
+              onToggle={(key, enabled) => decide({ kind: 'toggle', key, enabled })}
+              onIgnore={(text) => decide({ kind: 'ignore', text })}
+              onHide={(text, type: EntityType) => decide({ kind: 'hide', text, type })}
+              onRetype={(key, type) => decide({ kind: 'retype', key, type })}
+            />
+          </div>
+          <aside class="side" class:open={showPanel} aria-label={t('step3.entities')}>
+            <button
+              type="button"
+              class="button small secondary panel-toggle"
+              onclick={() => (showPanel = !showPanel)}
+            >
+              {showPanel ? t('step3.hideEntities') : t('step3.showEntities')}
+            </button>
+            <div class="side-body">
+              <EntityPanel
+                entities={result.entities}
+                onToggle={(key, enabled) => decide({ kind: 'toggle', key, enabled })}
+              />
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <section class="block" aria-labelledby="h-preview">
+        <h2 id="h-preview">{t('step4.preview')}</h2>
+        <p class="small muted">{t('step4.previewHelp')}</p>
+        <!-- A scrollable region must be focusable, so keyboard users can scroll and select text. -->
+        <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+        <div
+          class="output"
+          bind:this={outputEl}
+          tabindex="0"
+          role="region"
+          aria-label={t('step4.preview')}
+          data-testid="output"
+        >
+          {#each result.documents[docIndex]!.segments as seg (seg.id)}
+            {#if seg.output.trim()}<p>{seg.output}</p>{/if}
+          {/each}
+        </div>
+        <p>
+          <button
+            type="button"
+            class="button secondary small"
+            onclick={copySelection}
+            disabled={blocked}
+            aria-disabled={blocked}
+          >
+            {t('step4.copySelection')}
+          </button>
+        </p>
+      </section>
+    </div>
+  {/if}
+
   {#if files.length}
     <section class="block settings" aria-labelledby="h-settings">
       <h2 id="h-settings">{t('step2.title')}</h2>
-      <div class="grid">
+      <div class="grid" onchange={onSettingsChange}>
         <fieldset>
           <legend>{t('step2.mode')}</legend>
           <label>
@@ -772,7 +911,7 @@
           />
         </fieldset>
         {#if hasPdf}
-          <fieldset>
+          <fieldset class="no-rerun">
             <legend>{t('step2.pdfOutput')}</legend>
             <label>
               <input type="radio" bind:group={pdfOutput} value="txt" />
@@ -782,15 +921,20 @@
               <input type="radio" bind:group={pdfOutput} value="docx" />
               {t('step2.pdfDocx')}
             </label>
-            {#if platform.kind === 'web'}<label>
-                <input type="radio" bind:group={pdfOutput} value="pdf" />
-                {t('step2.pdfRedacted')}
-              </label>{/if}
+            <label>
+              <input type="radio" bind:group={pdfOutput} value="pdf" />
+              {t('step2.pdfRedacted')}
+            </label>
           </fieldset>
         {/if}
       </div>
       <p class="actions">
-        <button type="button" class="button" onclick={find} disabled={status !== 'ready' || !!busy}>
+        <button
+          type="button"
+          class="button"
+          onclick={() => find()}
+          disabled={status !== 'ready' || !!busy}
+        >
           {t('step2.find')}
         </button>
         <span class="progress" role="status" aria-live="polite">
@@ -806,155 +950,6 @@
       </p>
     </section>
   {/if}
-
-  {#if result}
-    <section class="block" aria-labelledby="h-review">
-      <h2 id="h-review" tabindex="-1" bind:this={reviewHeading}>{t('step3.title')}</h2>
-      <p class="muted">{t('step3.help')}</p>
-      {#if confidential.length}
-        <div class="msg warn confidential" role="status" data-testid="confidential">
-          <p>{t('confidential.text')}</p>
-          <p>
-            {t('confidential.count', {
-              n: confidential.length,
-              marks: pluralize('confidential.marks', confidential.length),
-            })}
-          </p>
-          <ul>
-            {#each confidential.slice(0, 5) as m, i (i)}
-              <li>
-                {m.paragraph === 0
-                  ? t('confidential.placeName', { doc: m.doc, text: m.text })
-                  : t('confidential.place', { doc: m.doc, p: m.paragraph, text: m.text })}
-              </li>
-            {/each}
-            {#if confidential.length > 5}<li>
-                {t('confidential.more', { n: confidential.length - 5 })}
-              </li>{/if}
-          </ul>
-        </div>
-      {/if}
-      {#if result.documents.length > 1}
-        <div class="tabs" role="tablist">
-          {#each result.documents as d, i (i)}
-            <button
-              type="button"
-              role="tab"
-              aria-selected={i === docIndex}
-              class:active={i === docIndex}
-              onclick={() => (docIndex = i)}
-            >
-              {d.name}
-            </button>
-          {/each}
-        </div>
-      {/if}
-      <div class="review">
-        <div class="doc" aria-label={t('step3.document')}>
-          <Preview
-            doc={result.documents[docIndex]!}
-            entities={entityMap}
-            onToggle={(key, enabled) => decide({ kind: 'toggle', key, enabled })}
-            onIgnore={(text) => decide({ kind: 'ignore', text })}
-            onHide={(text, type: EntityType) => decide({ kind: 'hide', text, type })}
-            onRetype={(key, type) => decide({ kind: 'retype', key, type })}
-          />
-        </div>
-        <aside class="side" class:open={showPanel} aria-label={t('step3.entities')}>
-          <button
-            type="button"
-            class="button small secondary panel-toggle"
-            onclick={() => (showPanel = !showPanel)}
-          >
-            {showPanel ? t('step3.hideEntities') : t('step3.showEntities')}
-          </button>
-          <div class="side-body">
-            <EntityPanel
-              entities={result.entities}
-              onToggle={(key, enabled) => decide({ kind: 'toggle', key, enabled })}
-            />
-          </div>
-        </aside>
-      </div>
-    </section>
-
-    <section class="block export" class:blocked aria-labelledby="h-export">
-      <h2 id="h-export">{t('step4.title')}</h2>
-      {#if blocked}
-        <ul class="gate" role="alert">
-          {#each leaks.slice(0, 5) as l, i (i)}<li>{leakText(l)}</li>{/each}
-        </ul>
-      {:else}
-        <p class="ok">{t('step4.gateOk')}</p>
-      {/if}
-      {#if confidential.length}<p class="msg warn">{t('confidential.reminder')}</p>{/if}
-      <p class="small muted" data-testid="output-name">
-        {t('step4.fileName', { name: result.documents[docIndex]!.outputName })}
-      </p>
-      <div class="export-row">
-        <button
-          type="button"
-          class="button"
-          onclick={downloadResult}
-          disabled={blocked}
-          aria-disabled={blocked}
-        >
-          {t('step4.download')}
-        </button>
-        <button
-          type="button"
-          class="button secondary"
-          onclick={copyText}
-          disabled={blocked}
-          aria-disabled={blocked}
-        >
-          {t('step4.copy')}
-        </button>
-      </div>
-      <h3 class="small-heading">{t('step4.preview')}</h3>
-      <p class="small muted">{t('step4.previewHelp')}</p>
-      <!-- A scrollable region must be focusable, so keyboard users can scroll and select text. -->
-      <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-      <div
-        class="output"
-        bind:this={outputEl}
-        tabindex="0"
-        role="region"
-        aria-label={t('step4.preview')}
-        data-testid="output"
-      >
-        {#each result.documents[docIndex]!.segments as seg (seg.id)}
-          {#if seg.output.trim()}<p>{seg.output}</p>{/if}
-        {/each}
-      </div>
-      <p>
-        <button
-          type="button"
-          class="button secondary small"
-          onclick={copySelection}
-          disabled={blocked}
-          aria-disabled={blocked}
-        >
-          {t('step4.copySelection')}
-        </button>
-      </p>
-      {#if mode === 'pseudonymize' && result.map}
-        <div class="map">
-          <label>
-            <span>{t('step4.password')}</span>
-            <input type="password" autocomplete="new-password" bind:value={password} />
-          </label>
-          <button type="button" class="button secondary" onclick={downloadMap}>
-            {t('step4.downloadMap')}
-          </button>
-          <p class="small muted">{t('step4.mapWarning')}</p>
-        </div>
-      {/if}
-    </section>
-  {/if}
-
-  {#if notice}<p class="msg info" role="status">{notice}</p>{/if}
-  {#if error}<p class="msg error" role="alert">{error}</p>{/if}
 
   {#if files.length || result}
     <p>
@@ -1061,11 +1056,19 @@
     justify-content: center;
     gap: calc(var(--space) * 2);
   }
-  #h-review {
+  #h-export {
     scroll-margin-top: calc(var(--space) * 2);
   }
-  #h-review:focus {
+  #h-export:focus {
     outline: none;
+  }
+  .results {
+    display: flex;
+    flex-direction: column;
+    gap: calc(var(--space) * 2);
+  }
+  .results > .block + .block {
+    margin-top: var(--space);
   }
   .drop-title {
     font-family: var(--font-serif);
@@ -1211,10 +1214,17 @@
     flex-wrap: wrap;
     gap: 0.5em;
   }
+  /* The download buttons stay in view while the reader scrolls through the review. */
   .export-row {
     display: flex;
     gap: calc(var(--space) * 2);
     flex-wrap: wrap;
+    position: sticky;
+    top: 0;
+    z-index: 7;
+    padding: var(--space) 0;
+    background: var(--bg);
+    border-bottom: 1px solid var(--line);
   }
   .gate {
     color: var(--error);
@@ -1228,7 +1238,6 @@
     flex-wrap: wrap;
     gap: var(--space) calc(var(--space) * 2);
     align-items: end;
-    margin-top: calc(var(--space) * 2);
   }
   .map label {
     display: flex;

@@ -6,7 +6,7 @@
   "status": {
     "loading": "Ładuję narzędzie…",
     "ready": "Gotowe. Wszystko działa na tym urządzeniu, możesz odłączyć internet.",
-    "failed": "Nie udało się załadować narzędzia. Odśwież stronę. Jeśli to nie pomoże, użyj programu na komputer."
+    "failed": "Nie udało się załadować narzędzia. Odśwież stronę. Jeśli to nie pomoże, otwórz ją w innej, aktualnej przeglądarce."
   },
   "steps": {
     "upload": "Wgraj",
@@ -19,8 +19,6 @@
     "or": "albo wybierz je z dysku",
     "pick": "Wybierz pliki",
     "hint": "DOCX, ODT, PDF, TXT, MD, do 50 MB na plik",
-    "hintDesktop": "DOCX, ODT, PDF, TXT, MD, bez limitu rozmiaru",
-    "pickFolder": "Wybierz folder",
     "files": "Wgrane pliki",
     "remove": "Usuń {name} z listy"
   },
@@ -130,7 +128,7 @@
   },
   "messages": {
     "doc": "Nie obsługujemy formatu .doc. Otwórz plik w Wordzie, zapisz go jako .docx i wgraj ponownie.",
-    "tooLarge": "Ten plik ma {size} MB, a w przeglądarce limit wynosi 50 MB. Program na komputer nie ma tego limitu.",
+    "tooLarge": "Ten plik ma {size} MB, a limit wynosi 50 MB. Podziel dokument na mniejsze części i wgraj je osobno.",
     "scan": "Strony {pages} nie zawierają tekstu i wyglądają na skan. Tych stron nie anonimizujemy.",
     "images": "Dokument zawiera {n} {images}. Nie sprawdzamy, co na nich jest.",
     "imagesWord": {
@@ -222,16 +220,6 @@
     "output": "Tekst z przywróconymi danymi",
     "copy": "Kopiuj tekst",
     "download": "Pobierz jako TXT"
-  },
-  "desktop": {
-    "saveNext": "Zapisz wyniki obok oryginałów",
-    "savedAll": "Zapisano {n} {files} obok oryginałów.",
-    "filesWord": {
-      "one": "plik",
-      "few": "pliki",
-      "many": "plików"
-    },
-    "checkUpdates": "Sprawdź nową wersję"
   },
   "theme": {
     "label": "Motyw",

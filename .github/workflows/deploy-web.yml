@@ -29,8 +29,8 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm test
       - run: pnpm build
-      - name: Copy header rules for static hosts
-        run: cp deploy/_headers apps/web/dist/_headers
+      - name: Copy header and redirect rules for static hosts
+        run: cp deploy/_headers deploy/_redirects apps/web/dist/
       - uses: actions/upload-artifact@v7
         with:
           name: web-dist

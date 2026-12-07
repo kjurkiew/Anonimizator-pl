@@ -40,4 +40,4 @@ body:
   - type: input
     id: version
     attributes:
-      label: Wersja (stopka strony albo programu)
+      label: Wersja (stopka strony)

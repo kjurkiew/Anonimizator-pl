@@ -1,10 +1,10 @@
 ---
 title: Anonimizator: usuń dane osobowe z dokumentu przed wysłaniem do AI
-description: Bezpłatne narzędzie open source. Zamienia nazwiska, PESEL, NIP, adresy i numery kont w plikach DOCX, PDF i TXT na znaczniki. Działa w przeglądarce albo jako program na komputer. Plik nie trafia na żaden serwer.
+description: Bezpłatne narzędzie open source. Zamienia nazwiska, PESEL, NIP, adresy i numery kont w plikach DOCX, PDF i TXT na znaczniki. Działa w przeglądarce, bez instalacji. Plik nie trafia na żaden serwer.
 h1: Usuń dane osobowe z dokumentu, zanim wyślesz go do AI
 lead: Wgraj plik DOCX, PDF albo TXT. Narzędzie znajdzie imiona i nazwiska, numery PESEL i NIP, adresy, telefony oraz numery kont i zamieni je na znaczniki w rodzaju [OSOBA_1]. Całość dzieje się na twoim komputerze. Nie mamy serwera, który mógłby przyjąć twój plik.
 primary: Anonimizuj w przeglądarce
-secondary: Pobierz program na Windows
+secondary: Jak to działa
 note: Bezpłatnie, bez rejestracji. Kod źródłowy na GitHubie.
 seiji: 1 Wgraj | DOCX, ODT, PDF, TXT | do 50 MB w przeglądarce
 matsuba: 2 Sprawdź | każde trafienie podświetlone | dodasz lub odznaczysz fragment
@@ -18,7 +18,7 @@ Strona ładuje się raz. Potem cała praca odbywa się w przeglądarce, w osobny
 - Nasz serwer wysyła tylko pliki strony: HTML, skrypty i fonty. Nie ma na nim kodu, który przyjmuje dokumenty.
 - Po załadowaniu strona nie może nawiązać żadnego połączenia sieciowego. Zakaz ustawia nagłówek Content-Security-Policy, a egzekwuje go twoja przeglądarka.
 - Nie używamy ciasteczek ani narzędzi analitycznych. Nie wiemy, kto korzysta z narzędzia i jakie pliki wgrywa.
-- Kod strony i programu jest publiczny. Instalator powstaje automatycznie na serwerach GitHuba z tego samego kodu, a do każdego wydania publikujemy sumę kontrolną.
+- Kod strony jest publiczny. Stronę buduje i publikuje GitHub Actions z tego samego kodu, a numer wersji w stopce prowadzi do konkretnej zmiany w repozytorium.
 
 ## 02 Bez sztucznej inteligencji
 
@@ -60,17 +60,7 @@ Narzędzie nie odczytuje tekstu ze zdjęć ani skanów. Jeśli PDF jest skanem, 
 
 Możesz też nacisnąć F12, otworzyć zakładkę Sieć i patrzeć na nią w trakcie pracy. Po załadowaniu strony nie pojawi się tam żadne nowe żądanie.
 
-## 06 Program na komputer
-
-Program robi to samo co strona, ale działa bez internetu od pierwszego uruchomienia, przetwarza całe foldery i zapisuje wyniki obok oryginałów.
-
-[Pobierz dla Windows 10 i 11](/pobierz/ "przycisk")
-
-[macOS](/pobierz/#macos) · [Linux](/pobierz/#linux) · [Wszystkie wersje na GitHubie]({releases})
-
-Program nie ma jeszcze podpisu cyfrowego, więc przy pierwszym uruchomieniu Windows pokaże ostrzeżenie. Na stronie pobierania wyjaśniamy, jak sprawdzić, że plik pochodzi z naszego repozytorium.
-
-## 07 Pytania i odpowiedzi
+## 06 Pytania i odpowiedzi
 
 <!-- lint-copy:ignore pytanie z FAQ cytuje obawę użytkownika, odpowiedź wyjaśnia, że narzędzie tego nie ocenia -->
 ### Czy wynik jest zgodny z RODO?
